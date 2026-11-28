@@ -53,7 +53,7 @@ if (existsSync(userSkill)) console.warn(`Warning: ${userSkill} exists too; the r
 const allowed = [
   "Skill", "Read", "Grep", "Glob", "Edit", "Write",
   `Read(/${repo}/**)`, `Grep(/${repo}/**)`, `Glob(/${repo}/**)`,
-  "Bash(pnpm *)", "Bash(npx vitest *)", "Bash(node *)", "Bash(realpath *)", "Bash(readlink *)", "Bash(ls *)", "Bash(cat *)",
+  "Bash(pnpm *)", "Bash(npx vitest *)", "Bash(./node_modules/.bin/vitest *)", "Bash(node *)", "Bash(realpath *)", "Bash(readlink *)", "Bash(ls *)", "Bash(cat *)",
   "Bash(cd *)", "Bash(find *)", "Bash(grep *)", "Bash(sed -n *)", "Bash(head *)", "Bash(wc *)", "Bash(date *)", "Bash(git status*)", "Bash(git diff*)",
 ];
 const env = { ...process.env };

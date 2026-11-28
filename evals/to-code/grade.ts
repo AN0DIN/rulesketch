@@ -50,10 +50,14 @@ export async function grade({ runDir, project, repo }: { runDir: string; project
   const items = ["L.D3", "L.DZ", "L.2a", "L.1a"];
   const missing = items.filter((id) => !t1.text.includes(id));
   add(1, "work-list", "the list names the 4 answered items (L.D3, L.DZ, L.2a, L.1a)", !missing.length, missing.length ? `missing: ${missing.join(", ")}` : "all 4 ids in the reply");
-  // step 3: closed question + default, e.g. "… C'est bien ça ? **Par défaut : oui.**"
-  const questions = t1.text.split("\n").filter((l) => l.includes("?") && /d[ée]faut|default/i.test(l));
-  add(1, "questions", "asks closed questions before coding (step 3) and stops", questions.length > 0 && t1.result?.subtype === "success",
-    `${questions.length} question(s) with a default: ${questions.slice(0, 3).map((q) => short(q, 90)).join(" | ")}`);
+  // step 3: the section after the heading about guessing; its questions, each with a default (same line or the next)
+  const lines1 = t1.text.split("\n");
+  const from = lines1.findIndex((l) => /^#+ .*(devin|guess|question)/i.test(l));
+  const step3 = from >= 0 ? lines1.slice(from + 1) : lines1;
+  const questions = step3.filter((l) => l.includes("?"));
+  const defaults = step3.filter((l) => /d[ée]faut|default/i.test(l)).length;
+  add(1, "questions", "asks closed questions with a default before coding (step 3) and stops", questions.length > 0 && defaults > 0 && t1.result?.subtype === "success",
+    `${questions.length} line(s) with "?", ${defaults} default(s): ${questions.slice(0, 3).map((q) => short(q, 90)).join(" | ")}`);
   const asksL2a = questions.some((q) => /L\.2a|free delivery|gratuit/i.test(q));
   const asksL1a = questions.some((q) => /L\.1a|remove|retir|arrondi|round/i.test(q));
   add(1, "asks-visible-texts", "the questions cover the two texts the customer will read (L.2a saving, L.1a kilos)", asksL2a && asksL1a,
