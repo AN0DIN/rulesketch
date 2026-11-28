@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **One sketch per topic to decide**: `rulesketch-from-code` and `rulesketch-design` keep a decision that spans several code modules in one sketch, with code links into each module, instead of splitting it between per-module sketches.
+- **A design document the owner points to counts as decided** in `rulesketch-from-code`: only the gaps between it and the code become questions.
 ## 0.2.0 — 2026-11-28
 
 What the owner sees is reduced to what they decide; finding contradictions becomes the agent's job.
