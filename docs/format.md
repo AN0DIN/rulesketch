@@ -78,7 +78,7 @@ blocks:
 | `values` | `definition` | Small table: `{ name, value, effect? }`; `effect` is what the user notices. All rows are drawn. |
 | `reuses` | `definition` | Id of a definition written in another section, shown as is. Its own `term` (if any) must be the same word, and it writes no `text` or `values` (`REUSE_OTHER_WORD`). |
 | `code` | any | Links to code: `{ file, symbol?, lines?, fingerprint?, note? }`. The symbol is authoritative. |
-| `status` | any | `decided` (by the owner), `provisional` (chosen by the agent), `in_code` (the code already does it). Inherited from the section, then the module. Drawn as the block's outline: plain for `in_code`, dashed orange for `provisional`, green with ✓ for `decided`; dotted green "written soon" while an answered choice has not been applied (`DECISION_NOT_APPLIED`). |
+| `status` | any | `decided` (by the owner), `provisional` (chosen by the agent), `in_code` (the code already does it). Inherited from the section, then the module. Drawn as the block's outline: plain for `in_code`, dashed orange for `provisional`, green with ✓ for `decided`; dotted green "written soon" while an answered choice has not been applied (`DECISION_NOT_APPLIED`; applied means `decided`, or `in_code` with the comment resolved once it is coded). |
 | `comments` | any | See below. |
 
 ## Comments

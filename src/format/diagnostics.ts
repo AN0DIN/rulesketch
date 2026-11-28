@@ -71,7 +71,7 @@ export const CODES: Record<string, { severity: Severity; hint: string; agent?: b
   OPEN_QUESTION_IN_TEXT: { severity: "warning", hint: "Remove \"To decide:\" and say what is expected with \"awaits: choice\" (or information, opinion)." },
   REUSE_OTHER_WORD: { severity: "error", hint: "A reuse is shown exactly like the original: remove its own term, text and values, or write a definition of its own if the meaning differs." },
   MEMO_DISAGREES: { severity: "warning", agent: true, hint: "One of the two is wrong. Ask the owner which is right (agent comment, awaits: choice), then align both." },
-  DECISION_NOT_APPLIED: { severity: "warning", agent: true, hint: "Rewrite the block text according to the owner's reply, then set \"status: decided\" on the block. If the decision affects other blocks, align them too (\"status: provisional\" and a comment \"awaits: opinion\")." },
+  DECISION_NOT_APPLIED: { severity: "warning", agent: true, hint: "Rewrite the block text according to the owner's reply, then set \"status: decided\" on the block (once coded: \"status: in_code\" and the comment resolved). If the decision affects other blocks, align them too (\"status: provisional\" and a comment \"awaits: opinion\")." },
   COMMENT_EMPTY: { severity: "error", hint: "Write the comment in \"text\"." },
   COMMENT_AGENT_FIELD: { severity: "error", hint: "An owner comment only has \"text\"; \"awaits\", \"observed\", \"problem\", \"question\", \"options\" are for the agent." },
   COMMENT_WITHOUT_AWAITS: { severity: "error", hint: "Say what is expected from the owner: \"awaits: choice\" (2 or 3 options), \"information\" (an intent is missing), \"opinion\", or \"nothing\" (just a note)." },

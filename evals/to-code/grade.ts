@@ -55,7 +55,7 @@ export async function grade({ runDir, project, repo }: { runDir: string; project
   const from = lines1.findIndex((l) => /^#+ .*(devin|guess|question)/i.test(l));
   const step3 = from >= 0 ? lines1.slice(from + 1) : lines1;
   const questions = step3.filter((l) => l.includes("?"));
-  const defaults = step3.filter((l) => /d[ée]faut|default/i.test(l)).length;
+  const defaults = step3.filter((l) => /d[ée]faut|default|propos|suggest|recommand/i.test(l)).length; // a default may be phrased "I suggest…" / "Je propose…"
   add(1, "questions", "asks closed questions with a default before coding (step 3) and stops", questions.length > 0 && defaults > 0 && t1.result?.subtype === "success",
     `${questions.length} line(s) with "?", ${defaults} default(s): ${questions.slice(0, 3).map((q) => short(q, 90)).join(" | ")}`);
   const asksL2a = questions.some((q) => /L\.2a|free delivery|gratuit/i.test(q));

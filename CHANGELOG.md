@@ -6,6 +6,9 @@
 - **Clicking an option answers at once**: no more filling the reply box then sending. The chosen option is highlighted and the others are locked; the text box takes any other answer.
 - **One sketch per topic to decide**: `rulesketch-from-code` and `rulesketch-design` keep a decision that spans several code modules in one sketch, with code links into each module, instead of splitting it between per-module sketches.
 - **A design document the owner points to counts as decided** in `rulesketch-from-code`: only the gaps between it and the code become questions.
+- **One-off test of `rulesketch-to-code`** (`pnpm eval:to-code`, `evals/to-code/`): two `claude -p` turns on a copy of `examples/mini` with scripted owner answers, graded without an LLM. Run by hand, never in `pnpm test` or CI.
+- **A coded decision is no longer "written soon"**: `DECISION_NOT_APPLIED` accepts a block `in_code` whose comment is resolved, as `rulesketch-to-code` leaves it. Before, following the skill left a warning and the page drew the coded block as pending.
+- `rulesketch-to-code` never deletes a comment, even a wrong one: it answers it, then resolves it.
 
 ## 0.2.0 — 2026-11-28
 

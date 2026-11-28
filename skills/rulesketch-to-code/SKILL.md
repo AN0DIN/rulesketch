@@ -35,4 +35,5 @@ The sketch is authoritative for the rules it describes. But an agent coding from
 
 - Never code before the answer at step 3, even if the answer seems obvious.
 - Do not change a rule nobody asked to change. A defect noticed in passing: report it, do not fix it.
+- Never delete a comment or an owner reply, even a wrong one: answer it with an `author: agent` reply, then `resolved: true`.
 - Do not assume version control: create no branch or commit unless asked.

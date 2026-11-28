@@ -197,9 +197,11 @@ export function checkConvention(c: { module: Module; sections: Record<string, Se
       if (b.type !== "definition" && (b.reuses || b.values.length)) at("VALUES_OUTSIDE_DEFINITION", "\"values\" or \"reuses\" on a block that is not a DEFINITION", [b.reuses ? "reuses" : "values"]);
 
       checkComments(b.comments, { kind: "block", to: new Set(b.to.map((l) => l.block)) }, at);
-      // a decision rewrites the rule: a choice settled by the owner leaves the block "decided"
+      // a decision rewrites the rule: a choice settled by the owner leaves the block "decided",
+      // until it is coded: then the agent resolves the comment and sets the block "in_code" (rulesketch-to-code)
       b.comments.forEach((x, j) => {
-        if (x.author === "agent" && x.awaits === "choice" && x.replies.some((r) => r.author === "owner") && b.status !== "decided")
+        const applied = b.status === "decided" || (b.status === "in_code" && x.resolved);
+        if (x.author === "agent" && x.awaits === "choice" && x.replies.some((r) => r.author === "owner") && !applied)
           at("DECISION_NOT_APPLIED", "choice settled by the owner, but the block was not rewritten (\"status: decided\" missing)", ["comments", j]);
       });
 

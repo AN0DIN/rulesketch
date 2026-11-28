@@ -201,6 +201,10 @@ blocks:
     const d = analyze({ "module.yaml": M, "A.yaml": without }).diagnostics;
     expect(d.map((x) => x.code).sort()).toEqual(["DECISION_NOT_APPLIED", "SECTION_WITHOUT_CODE"]);
     expect(forPage(d)).toEqual([]);
+    // coded afterwards (rulesketch-to-code): comment resolved and block in_code, no more warning; in_code alone is not enough
+    const coded = (resolved: boolean) => analyze({ "module.yaml": M, "A.yaml": rep("A", resolved).replace("status: decided", "status: in_code") }).diagnostics.map((x) => x.code);
+    expect(coded(true)).not.toContain("DECISION_NOT_APPLIED");
+    expect(coded(false)).toContain("DECISION_NOT_APPLIED");
     expect(forPage(analyze({ "module.yaml": M, "A.yaml": SRC.replace("status: provisional ", "code: [] ") }).diagnostics).map((x) => x.code)).not.toContain("SECTION_WITHOUT_CODE");
   });
   it("status of a rule: its own, otherwise the section's, otherwise the module's", () => {
