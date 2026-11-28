@@ -52,9 +52,11 @@ export function Thread({ p, e, close }: { p: PlacedComment; e: WriteState | null
     setR(res);
     if (res.ok) after();
   };
-  // reply with an option ("A — …"): the decision also rewrites the block (text proposed by the agent, status decided)
-  const option = !p.c.resolved && p.c.awaits === "choice" ? p.c.options?.find((o) => reply.startsWith(`${o.key} — `))?.key : undefined;
-  const sendReply = () => reply.trim() && op({ action: "comment_reply", text: reply, option }, () => setReply(""));
+  // clicking an option answers at once ("A — …"): the decision also rewrites the block (text proposed by the agent, status decided).
+  // The text box is for any other answer, in the owner's own words.
+  const chosen = p.c.options?.find((o) => p.c.replies.some((x) => x.author === "owner" && x.text.startsWith(`${o.key} — `)))?.key;
+  const choose = (key: string, text: string) => op({ action: "comment_reply", text: `${key} — ${text}`, option: key });
+  const sendReply = () => reply.trim() && op({ action: "comment_reply", text: reply }, () => setReply(""));
   const [edit, setEdit] = useState<{ reply?: number; text: string } | null>(null);
   const saveEdit = () => edit?.text.trim() && op({ action: "comment_edit", reply: edit.reply, text: edit.text }, () => setEdit(null));
   /** Owner text: editable in place ("edit" link). */
@@ -97,7 +99,7 @@ export function Thread({ p, e, close }: { p: PlacedComment; e: WriteState | null
     const text = reply.trim();
     if (!text && awaitsReply(p.c) && !confirm("The agent is waiting for your reply. Resolve without replying?")) return;
     const done = () => (setReply(""), close?.());
-    if (text) op({ action: "comment_reply", text, resolve: true, option }, done);
+    if (text) op({ action: "comment_reply", text, resolve: true }, done);
     else op({ action: "comment_resolve", resolved: true }, done);
   };
   return (
@@ -132,12 +134,12 @@ export function Thread({ p, e, close }: { p: PlacedComment; e: WriteState | null
           {p.c.options.map((o) => (
             <button
               key={o.key}
-              className={`thread-option${o.recommended ? " recommended" : ""}${reply.startsWith(`${o.key} — `) ? " chosen" : ""}`}
-              disabled={!e?.allowed || p.c.resolved}
-              title={o.rule ? "Fills in the reply; when sent, the block's rule is rewritten as shown" : "Fills in the reply; you can add to it before sending"}
-              onClick={() => setReply(`${o.key} — ${o.text}`)}
+              className={`thread-option${o.recommended ? " recommended" : ""}${o.key === chosen ? " chosen" : ""}`}
+              disabled={!e?.allowed || p.c.resolved || sending || chosen !== undefined}
+              title={chosen ? (o.key === chosen ? "Your answer" : "Already answered: write below to change your mind") : o.rule ? "Answers with this option: the block's rule is rewritten as shown and marked decided" : "Answers with this option: the block is marked decided"}
+              onClick={() => choose(o.key, o.text)}
             >
-              <b>{o.key}</b> {o.text}
+              <b>{o.key}</b> {o.keep && <span className="thread-keep">Leave as is:</span>} {o.text}
               {o.recommended && <span className="thread-reco">recommended by the agent</span>}
               {o.rule && <span className="thread-rule">The rule will become: “{o.rule}”</span>}
             </button>
@@ -157,14 +159,13 @@ export function Thread({ p, e, close }: { p: PlacedComment; e: WriteState | null
             className="thread-input"
             rows={2}
             value={reply}
-            placeholder={p.c.resolved ? "Reply…" : p.c.awaits === "choice" ? "Click an option above, or write your choice…" : p.c.awaits === "information" ? "The information asked for, in a few words…" : p.c.awaits === "opinion" ? "Your opinion, in a few words…" : "Reply…"}
+            placeholder={p.c.resolved ? "Reply…" : p.c.awaits === "choice" ? (chosen ? "Add something, or change your mind…" : "Other answer, in your own words…") : p.c.awaits === "information" ? "The information asked for, in a few words…" : p.c.awaits === "opinion" ? "Your opinion, in a few words…" : "Reply…"}
             onChange={(ev) => setReply(ev.target.value)}
             onKeyDown={(ev) => {
               ev.stopPropagation();
               if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) sendReply();
             }}
           />
-          {option && <div className="thread-effect">When sent, the block becomes “decided”{p.c.options?.find((o) => o.key === option)?.rule ? " and its rule is rewritten" : ""}.</div>}
           <Message r={r} />
           <div className="thread-actions">
             <button className="p-button" disabled={sending || !reply.trim()} onClick={sendReply}>

@@ -31,7 +31,7 @@ blocks:
         question: "When a dish is sold out, do the order's other dishes wait for the table's answer?"
         options:
           - { key: A, text: "Yes: they wait for the answer before going to the stations.", recommended: true, rule: "the dish leaves the order; the waiter offers the replacement. The other dishes wait for the table's answer." }
-          - { key: B, text: "Leave as is: they leave at once." }
+          - { key: B, text: "They leave at once.", keep: true }
 
   - id: R.4
     type: question
@@ -73,7 +73,7 @@ blocks:
         question: "A dish cancelled before it is started: when do its ingredients become free again?"
         options:
           - { key: A, text: "At once.", recommended: true }
-          - { key: B, text: "Leave as is: at the end of service." }
+          - { key: B, text: "At the end of service.", keep: true }
   - id: R.D3
     type: definition
     defines: R.3

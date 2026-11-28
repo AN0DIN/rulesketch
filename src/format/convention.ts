@@ -62,8 +62,6 @@ export function checkComments(list: Comment[], place: Place, at: Report, base: (
 }
 
 export const MAX_WORDS_OBSERVED = 35, MAX_WORDS_QUESTION = 25, MAX_WORDS_OPTION = 20;
-/** Leave it as today: one of the options of a choice must say so. */
-const STATUS_QUO = /leave (it|as is)|keep (it|as is)|no change|as (it is|today)/i;
 /** Technical name for a comment: on top of technicalName, word_with_underscores, file.ext, path/to/file. */
 const technical = (t: string) => technicalName(t) ?? t.match(/\b[a-z]+_[a-z_]+\b|\b\w+\.(cs|ts|json|yaml|asset)\b|\w+\/\w+\/\w+/)?.[0];
 
@@ -84,7 +82,10 @@ function checkWriting(c: Comment, at: Report, here: (string | number)[]) {
     const keys = options.map((o) => o.key).join("");
     if (options.length < 2 || options.length > 3 || !"ABC".startsWith(keys)) at("COMMENT_OPTIONS", `a choice needs 2 or 3 options A, B (, C); found: ${keys || "none"}`, [...here, "options"]);
     else {
-      if (!options.some((o) => STATUS_QUO.test(o.text))) at("COMMENT_WITHOUT_STATUS_QUO", "no \"leave as is\" option", [...here, "options"]);
+      // "leave as is" is a field, not words: the text can be in any language
+      const keeps = options.filter((o) => o.keep);
+      if (keeps.length !== 1) at("COMMENT_WITHOUT_STATUS_QUO", keeps.length ? `${keeps.length} options with "keep: true" (exactly one)` : "no option with \"keep: true\"", [...here, "options"]);
+      for (const o of keeps) if (o.rule) at("COMMENT_KEEP_WITH_RULE", `option ${o.key} keeps things as they are but has a "rule"`, [...here, "options"]);
       if (options.filter((o) => o.recommended).length !== 1) at("COMMENT_WITHOUT_RECOMMENDATION", "there must be one, and only one, \"recommended: true\" option", [...here, "options"]);
     }
   } else if (options.length) at("COMMENT_OPTIONS", "options without \"awaits: choice\"", [...here, "options"]);

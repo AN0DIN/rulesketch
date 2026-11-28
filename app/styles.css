@@ -180,8 +180,9 @@ header, main { left: 264px !important; }
 .thread-option.recommended { border-color: #c2410c55; }
 .thread-option.chosen { border-color: #2c5596; background: #e3ecf8; }
 .thread-option:disabled { cursor: default; color: #666; }
+.thread-option.chosen:disabled { color: #1f1f1f; }
+.thread-keep { color: #555; font-weight: 600; }
 .thread-rule { display: block; font-size: 12px; color: #2f6b2a; margin-top: 3px; }
-.thread-effect { font-size: 12px; color: #2f6b2a; margin-top: 4px; }
 .thread-edit { margin-left: 6px; font-size: 11px; opacity: .7; }
 .thread-reco { display: block; font-size: 11px; color: #c2410c; margin-top: 1px; }
 .filter-kind { flex-wrap: wrap; }

@@ -48,7 +48,7 @@ export type Reply = z.infer<typeof Reply>;
  * - Owner comment: `text`.
  * - Agent comment: `awaits` (what it expects from the owner), then `observed` (what the product does, with a real example),
  *   `problem` (why it is a problem), `question` (answered in a few words) and, for a choice, `options` (A, B, C,
- *   including "leave as is", exactly one `recommended: true`). The answer is a reply in the thread, then `resolved: true`.
+ *   exactly one `keep: true` that leaves things as they are, exactly one `recommended: true`). The answer is a reply in the thread, then `resolved: true`.
  * - `at: { dx, dy }`: pin position, in px, from the top-left corner of the anchor (block, map card…).
  * - `arrow: <id>` (on a block): the pin sits on this block's arrow to that id.
  * - `near: <id>` (free comment of a section or of the map): nearest anchoring block (or section, on the map).
@@ -64,8 +64,10 @@ export const AWAIT_LABELS: Record<Awaits, { label: string; short: string }> = {
   nothing: { label: "For your information", short: "i" },
 };
 /** Option of a choice. `rule`: the new block text if this option is chosen (proposed by the agent, shown
- * to the owner; the tool writes it into the block along with the reply). No `rule` for "leave as is". */
-export const CommentOption = z.strictObject({ key: z.string(), text: shortText, recommended: z.boolean().optional(), rule: shortText.optional() });
+ * to the owner; the tool writes it into the block along with the reply).
+ * `keep: true`: the option that leaves things as they are. Its `text` says, in the sketch's language, what stays
+ * ("the app alone asks for it"); the tool labels it. It has no `rule`: choosing it keeps the block text. */
+export const CommentOption = z.strictObject({ key: z.string(), text: shortText, recommended: z.boolean().optional(), rule: shortText.optional(), keep: z.boolean().optional() });
 
 /** Status of a rule (block): who set it. Inherited from the section header, then from module.yaml; absent everywhere: not shown. */
 export const STATUSES = ["decided", "provisional", "in_code"] as const;

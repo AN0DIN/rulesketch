@@ -23,7 +23,7 @@ blocks:
     code: [ { file: "code/rental.ts", symbol: hold } ]
     comments:
       - { author: agent, awaits: nothing, date: "2026-11-27", observed: "The hold now lasts one day." }
-      - { author: agent, awaits: choice, date: "2026-11-28", resolved: true, observed: "A short delay costs €2.", problem: "It feels unfair.", question: "Should a short delay be free?", options: [ { key: A, text: "Yes, five minutes.", recommended: true }, { key: B, text: "Leave as is." } ], replies: [ { text: "A — Yes, five minutes.", author: owner } ] }
+      - { author: agent, awaits: choice, date: "2026-11-28", resolved: true, observed: "A short delay costs €2.", problem: "It feels unfair.", question: "Should a short delay be free?", options: [ { key: A, text: "Yes, five minutes.", recommended: true }, { key: B, text: "Nothing changes.", keep: true } ], replies: [ { text: "A — Yes, five minutes.", author: owner } ] }
       - { text: "Still open remark.", author: owner }
   - id: R.D1
     type: definition

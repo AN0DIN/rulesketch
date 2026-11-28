@@ -41,7 +41,7 @@ blocks:
         question: "Should a short delay be free?"
         options:
           - { key: A, text: "Yes, the first 5 minutes are free.", recommended: true }
-          - { key: B, text: "Leave as is." }
+          - { key: B, text: "Nothing changes.", keep: true }
         replies:
           - { text: "A — Yes, the first 5 minutes are free.", author: owner, date: "2026-11-27" }
         resolved: true

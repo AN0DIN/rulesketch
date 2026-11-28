@@ -27,7 +27,7 @@ blocks:
         options:
           - { key: A, text: "The station delays its dish to finish at the same time as the others.", recommended: true, rule: "the dishes of one table finish together: each station delays its own." }
           - { key: B, text: "After five minutes, it leaves on its own.", rule: "the dishes of one table leave together, unless one has waited five minutes." }
-          - { key: C, text: "Leave as is: it waits with no limit." }
+          - { key: C, text: "It waits with no limit.", keep: true }
 
   - id: P.2
     type: action

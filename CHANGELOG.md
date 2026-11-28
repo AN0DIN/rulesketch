@@ -2,8 +2,11 @@
 
 ## Unreleased
 
+- **"Leave as is" is a field, not words**: the option that leaves things as they are carries `keep: true`, and its text says what stays in the sketch's language. The page adds the "Leave as is" label. `pnpm check` no longer looks for English words (`COMMENT_WITHOUT_STATUS_QUO`: exactly one `keep: true`; new `COMMENT_KEEP_WITH_RULE`). Examples migrated.
+- **Clicking an option answers at once**: no more filling the reply box then sending. The chosen option is highlighted and the others are locked; the text box takes any other answer.
 - **One sketch per topic to decide**: `rulesketch-from-code` and `rulesketch-design` keep a decision that spans several code modules in one sketch, with code links into each module, instead of splitting it between per-module sketches.
 - **A design document the owner points to counts as decided** in `rulesketch-from-code`: only the gaps between it and the code become questions.
+
 ## 0.2.0 — 2026-11-28
 
 What the owner sees is reduced to what they decide; finding contradictions becomes the agent's job.

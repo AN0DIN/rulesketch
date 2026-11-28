@@ -35,7 +35,7 @@ blocks:
         options:
           - { key: A, text: "The table seated first in the restaurant.", recommended: true, rule: "The table seated first goes first; the other follows." }
           - { key: B, text: "The one with more dishes.", rule: "The one with more dishes goes first; the other follows." }
-          - { key: C, text: "Leave as is: the one with fewer dishes." }
+          - { key: C, text: "The one with fewer dishes.", keep: true }
 
   - id: C.3
     type: next

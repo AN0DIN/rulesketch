@@ -204,7 +204,7 @@ export function apply(src: string, op: Operation): string {
 
 /**
  * A decision rewrites the rule: the chosen option replaces the block text with its `rule` (if it has one;
- * "leave as is" keeps the text) and the block gets "status: decided".
+ * the `keep: true` option has none and keeps the text) and the block gets "status: decided".
  */
 function applyDecision(src: string, ref: string | undefined, option: Js | undefined, key: string): string {
   if (!option) throw new Refusal(`Option ${key} not found in this comment.`);

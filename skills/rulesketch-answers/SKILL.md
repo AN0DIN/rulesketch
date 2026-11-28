@@ -5,7 +5,7 @@ description: Turns the owner's answers and comments in a rulesketch sketch (fold
 
 # Answers into rules
 
-The owner decides in the tool: clicking an option of a choice that has a `rule` already rewrites the block and marks it `decided`. Everything else (free-text replies, information given, opinions, the owner's own comments, the blocks a decision contradicts) is yours.
+The owner decides in the tool: clicking an option answers at once and marks the block `decided`; an option with a `rule` also rewrites its text. Everything else (free-text replies, information given, opinions, the owner's own comments, the blocks a decision contradicts) is yours.
 
 ## When not to use
 

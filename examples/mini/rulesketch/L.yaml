@@ -74,4 +74,4 @@ blocks:
         question: "Should loyal customers get a reduced rate on the island?"
         options:
           - { key: A, text: "Yes, half price after ten orders.", recommended: true }
-          - { key: B, text: "Leave as is." }
+          - { key: B, text: "Nothing changes.", keep: true }

@@ -43,7 +43,7 @@ blocks:
     text: "The dairy brings milk."
     status: decided
     comments:
-      - { author: agent, awaits: choice, resolved: true, observed: "On Sundays, the dairy still delivers milk.", problem: "It is strange.", question: "Is the dairy closed on Sundays?", options: [ { key: A, text: "Yes, on Sundays.", recommended: true }, { key: B, text: "Leave as is." } ], replies: [ { text: "No, never.", author: owner } ] }
+      - { author: agent, awaits: choice, resolved: true, observed: "On Sundays, the dairy still delivers milk.", problem: "It is strange.", question: "Is the dairy closed on Sundays?", options: [ { key: A, text: "Yes, on Sundays.", recommended: true }, { key: B, text: "Nothing changes.", keep: true } ], replies: [ { text: "No, never.", author: owner } ] }
 `;
 const files = { "module.yaml": MODULE, "A.yaml": A, "B.yaml": B };
 const codes = (f: Record<string, string>) => analyze(f).diagnostics.map((d) => d.code);
@@ -104,7 +104,7 @@ describe("comments", () => {
 
 describe("writing an agent comment: it says what it expects and stands on its own", () => {
   const withC = (c: string) => codes({ ...files, "A.yaml": A.replace(/      - \{ author: agent.*\n/, `      - ${c}\n`) });
-  const GOOD = `{ author: agent, awaits: choice, observed: "In the evening, the cook still orders bread.", problem: "It is wasted.", question: "Should the orders stop?", options: [ { key: A, text: "Yes, at 18:00.", recommended: true }, { key: B, text: "Leave as is." } ] }`;
+  const GOOD = `{ author: agent, awaits: choice, observed: "In the evening, the cook still orders bread.", problem: "It is wasted.", question: "Should the orders stop?", options: [ { key: A, text: "Yes, at 18:00.", recommended: true }, { key: B, text: "Nothing changes.", keep: true } ] }`;
   it("a complete choice gives no diagnostic", () => expect(withC(GOOD)).toEqual([]));
   it("without \"awaits\", free text, incomplete, question without \"?\"", () => {
     expect(withC(GOOD.replace("awaits: choice, ", "").replace(/, options: .*\] \}$/, " }"))).toContain("COMMENT_WITHOUT_AWAITS");
@@ -113,10 +113,14 @@ describe("writing an agent comment: it says what it expects and stands on its ow
     expect(withC(`{ author: agent, awaits: opinion, observed: "The cook orders bread." }`)).toContain("COMMENT_INCOMPLETE");
     expect(withC(GOOD.replace(`"Should the orders stop?"`, `"Should the orders stop."`))).toContain("COMMENT_QUESTION");
   });
-  it("options: 2 or 3, A B C, including \"leave as is\", only one recommended; only for a choice", () => {
-    expect(withC(GOOD.replace(`, { key: B, text: "Leave as is." }`, ""))).toContain("COMMENT_OPTIONS");
+  it("options: 2 or 3, A B C, exactly one \"keep: true\", only one recommended; only for a choice", () => {
+    expect(withC(GOOD.replace(`, { key: B, text: "Nothing changes.", keep: true }`, ""))).toContain("COMMENT_OPTIONS");
     expect(withC(GOOD.replace("key: B", "key: C"))).toContain("COMMENT_OPTIONS");
-    expect(withC(GOOD.replace("Leave as is.", "No."))).toContain("COMMENT_WITHOUT_STATUS_QUO");
+    // "leave as is" is the field, never the words: an English "Leave as is" without the field does not count, any language with it does
+    expect(withC(GOOD.replace(`text: "Nothing changes.", keep: true`, `text: "Leave as is."`))).toContain("COMMENT_WITHOUT_STATUS_QUO");
+    expect(withC(GOOD.replace(`text: "Nothing changes."`, `text: "L'app seule le demande."`))).toEqual([]);
+    expect(withC(GOOD.replace(`recommended: true }`, `recommended: true, keep: true }`))).toContain("COMMENT_WITHOUT_STATUS_QUO");
+    expect(withC(GOOD.replace(`keep: true }`, `keep: true, rule: "The orders go on." }`))).toContain("COMMENT_KEEP_WITH_RULE");
     expect(withC(GOOD.replace(", recommended: true", ""))).toContain("COMMENT_WITHOUT_RECOMMENDATION");
     expect(withC(GOOD.replace("awaits: choice", "awaits: opinion"))).toContain("COMMENT_OPTIONS");
   });
@@ -176,7 +180,7 @@ blocks:
         question: "Which one first?"
         options:
           - { key: A, text: "The oldest one.", recommended: true, rule: "The table seated first goes first." }
-          - { key: B, text: "Leave as is." }
+          - { key: B, text: "Nothing changes.", keep: true }
 `;
   const M = `schema: 1\nmodule: Sample\nsections:\n  - { id: A, title: A, state: written }\n`;
   const rep = (option: string, resolve = false) => apply(SRC, { action: "comment_reply", ref: "A.1", index: 0, text: `${option} — x`, author: "owner", date: "2026-11-28", option, resolve });

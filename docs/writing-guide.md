@@ -37,11 +37,11 @@ Each agent comment says **what is expected of the owner** and is understood **on
       text: "The table seated first."
       recommended: true
       rule: "The table seated first goes first; the other follows."   # new block text if A is chosen
-    - { key: B, text: "Leave as is: the one with fewer dishes." }
+    - { key: B, text: "The one with fewer dishes.", keep: true }   # leaves things as they are
 ```
 
 - **Pick `awaits` honestly**:
-  - `choice`: two or three defensible ways. Options A, B (, C), one of them "Leave as is: …", exactly one `recommended: true`. On a block, give every option except "Leave as is" its `rule`: the exact new block text (same limits as `text`). When the owner answers, the tool rewrites the block and marks it `status: decided`.
+  - `choice`: two or three defensible ways. Options A, B (, C), exactly one `keep: true` (the option that leaves things as they are: its `text` says what stays, in the sketch's language, with no "Leave as is" prefix; the tool adds the label), exactly one `recommended: true`. On a block, give every option except the `keep` one its `rule`: the exact new block text (same limits as `text`). When the owner answers, the tool rewrites the block and marks it `status: decided`.
   - `information`: a design intent is missing ("where should the iron come from?"); no options.
   - `opinion`: an obvious mistake with one reasonable fix. The question is "I suggest … . OK?".
   - `nothing`: a heads-up, no answer expected.

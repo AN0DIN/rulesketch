@@ -100,16 +100,17 @@ Agent comment (rules for writing them: [writing-guide.md](writing-guide.md)):
   observed: "What the product does today, with a lived example."
   problem: "Why it is a problem."
   question: "The question, answerable in a few words?"
-  options:                       # choice only: 2 or 3, one "Leave as is", exactly one recommended
+  options:                       # choice only: 2 or 3, exactly one keep, exactly one recommended
     - { key: A, text: "…", recommended: true, rule: "New block text if A is chosen." }
-    - { key: B, text: "Leave as is: …" }
+    - { key: B, text: "What stays as it is today.", keep: true }
   replies:
     - { text: "A — …", author: owner, date: "2026-11-28" }
   resolved: true
 ```
 
 - `at: { dx, dy }`: pin position in canvas pixels from the top-left corner of the anchor. `arrow: <id>`: the pin sits on the arrow from this block to that id.
-- Clicking an option fills the reply with "A — option text". If the option has a `rule`, the tool also rewrites the block text and sets `status: decided`.
+- `keep: true` marks the option that leaves things as they are. Its `text` says what stays, in the sketch's language; the page labels it "Leave as is". It has no `rule`. The field, not the words, says which option it is, so a sketch can be written in any language.
+- Clicking an option answers at once: the reply "A — option text" is written, and the block gets `status: decided` (its text replaced by the option's `rule`, if any). Once an option is chosen, the others are locked; the text box below the options takes any other answer, in the owner's own words.
 - Editing a block's text from the page also sets `status: decided` and adds a resolved owner comment "Rewrote the rule. Before, …", so the edit shows in the block's history and agents can align the rest.
 - A resolved comment disappears from the canvas but stays in the file with its replies, so agents can read the decision.
 - Writing from the page (`POST /api/write`) only touches the targeted `comments` list or field; everything else in the file is kept as is.

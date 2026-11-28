@@ -48,7 +48,7 @@ blocks:
         options:
           - { key: A, text: "Below 30%: the app suggests another bike.", recommended: true, rule: "Is the battery at 30% or more?" }
           - { key: B, text: "Below 15% only." , rule: "Is the battery at 15% or more?" }
-          - { key: C, text: "Leave as is: any level is allowed." }
+          - { key: C, text: "Any level is allowed.", keep: true }
   - id: R.3b
     type: stop
     shown: "Battery too low, take another bike"
@@ -100,4 +100,4 @@ blocks:
         question: "Should the electric price drop to €2?"
         options:
           - { key: A, text: "Yes, €2 per 30 minutes.", recommended: true }
-          - { key: B, text: "Leave as is: €3." }
+          - { key: B, text: "€3.", keep: true }
