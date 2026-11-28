@@ -1,0 +1,9 @@
+# Deliberately faulty file: each block breaks a rule.
+section: { id: A, title: "Faulty section" }
+blocks:
+  - { id: A.1, type: question, text: "Is it raining?", to: [ { block: A.2 } ] }
+  - { id: A.2, type: action, text: "It says “hello”." }
+  - { id: A.2, type: stop, text: "Stopped without shown" }
+  - { id: A.3, type: definition, defines: A.99, term: "Rain", text: "water that falls." }
+  - { id: A.4, type: next, text: "To an unknown section.", target: Q }
+  - { id: A.5, type: next, text: "No target." }

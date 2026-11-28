@@ -1,0 +1,44 @@
+section:
+  id: P
+  title: "Pass and service"
+
+blocks:
+  - id: P.0
+    type: when
+    pace: entry
+    text: "A ready dish arrives at the pass."
+    to: [ { block: P.1 } ]
+
+  - id: P.1
+    type: question
+    text: "Are all of this table's dishes at the pass?"
+    to: [ { block: P.1a, answer: "no" }, { block: P.2, answer: "yes" } ]
+  - id: P.1a
+    type: stop
+    shown: "Waiting for the table"
+    text: "the dishes of one table leave together."
+    comments:
+      - author: agent
+        awaits: choice
+        date: "2026-11-28"
+        observed: "Table 4: the rib steak is ready at 12:50; the skewer, started later, at 13:05. The rib steak waits a quarter of an hour at the pass."
+        problem: "It reaches the table cold."
+        question: "How long can a ready dish wait for the other dishes of its table?"
+        options:
+          - { key: A, text: "The station delays its dish to finish at the same time as the others.", recommended: true, rule: "the dishes of one table finish together: each station delays its own." }
+          - { key: B, text: "After five minutes, it leaves on its own.", rule: "the dishes of one table leave together, unless one has waited five minutes." }
+          - { key: C, text: "Leave as is: it waits with no limit." }
+
+  - id: P.2
+    type: action
+    text: "The chef checks the plates; the waiter takes them all out."
+    to: [ { block: P.3 } ]
+  - id: P.3
+    type: action
+    text: "The reservations for these dishes are released."
+
+  - id: P.D1
+    type: definition
+    defines: P.1
+    term: "This table's dishes"
+    text: "meat and sides of one order. The dessert leaves separately, after the waiter's announcement."

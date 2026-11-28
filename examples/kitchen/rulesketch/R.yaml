@@ -1,0 +1,82 @@
+section:
+  id: R
+  title: "Reserve the stock for an order"
+
+blocks:
+  - id: R.0
+    type: when
+    pace: entry
+    text: "An order reaches the front of the queue."
+    to: [ { block: R.1 } ]
+
+  - id: R.1
+    type: question
+    text: "For the order's next dish, are all the ingredients free?"
+    to: [ { block: R.3, answer: "no" }, { block: R.2, answer: "yes" } ]
+  - id: R.2
+    type: action
+    text: "Its ingredients are reserved for it all at once."
+    to: [ { block: R.4 } ]
+  - id: R.3
+    type: stop
+    shown: "Sold out"
+    text: "the dish leaves the order; the waiter offers the table the replacement."
+    see: [K.cocotte, K.caramel]
+    to: [ { block: R.4 } ]
+    comments:
+      - author: agent
+        awaits: choice
+        date: "2026-11-28"
+        observed: "Table 7 orders a rib steak and fries; there is no rib steak left. The fries go to the sides station at once while the waiter offers a skewer."
+        problem: "If the table takes the skewer, it is ready a quarter of an hour after the fries."
+        question: "When a dish is sold out, do the order's other dishes wait for the table's answer?"
+        options:
+          - { key: A, text: "Yes: they wait for the answer before going to the stations.", recommended: true, rule: "the dish leaves the order; the waiter offers the replacement. The other dishes wait for the table's answer." }
+          - { key: B, text: "Leave as is: they leave at once." }
+
+  - id: R.4
+    type: question
+    text: "Is there another dish to reserve in this order?"
+    to: [ { block: R.1, answer: "yes" }, { block: R.5, answer: "no" } ]
+
+  - id: R.5
+    type: question
+    text: "Each reserved dish goes to its station: which one?"
+    to: [ { block: R.5g, answer: grill }, { block: R.5a, answer: side }, { block: R.5s, answer: dessert } ]
+  - id: R.5g
+    type: next
+    target: G
+  - id: R.5a
+    type: next
+    target: A
+  - id: R.5s
+    type: next
+    target: S
+
+  - id: R.D1
+    type: definition
+    defines: R.1
+    term: "Free"
+    text: "in stock and reserved for no one. A reserved ingredient stays in the fridge, but nobody else takes it."
+  - id: R.D2
+    type: definition
+    defines: R.2
+    term: "All at once"
+    text: "all of the dish's ingredients or none: never a half-reserved dish."
+    values:
+      - { name: "Reservation released", value: "dish served, or end of service" }
+    comments:
+      - author: agent
+        awaits: choice
+        date: "2026-11-28"
+        observed: "Table 5 cancels its crème caramel at 13:00. Its egg stays reserved until the end of service: at 13:10, table 3 can no longer have a crème caramel."
+        problem: "An ingredient held for a cancelled dish is missing for another table."
+        question: "A dish cancelled before it is started: when do its ingredients become free again?"
+        options:
+          - { key: A, text: "At once.", recommended: true }
+          - { key: B, text: "Leave as is: at the end of service." }
+  - id: R.D3
+    type: definition
+    defines: R.3
+    term: "Replacement"
+    text: "the dish the menu provides. If the table accepts it, it comes back as a new order, at the back of the queue."

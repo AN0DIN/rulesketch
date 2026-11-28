@@ -1,0 +1,39 @@
+section:
+  id: G
+  title: "Grill station"
+
+blocks:
+  - id: G.0
+    type: when
+    pace: entry
+    text: "A meat dish arrives at the grill."
+    to: [ { block: G.1 } ]
+
+  - id: G.1
+    type: question
+    text: "Does the grill already have four dishes on the fire?"
+    to: [ { block: G.1a, answer: "yes" }, { block: G.3, answer: "no" } ]
+  - id: G.1a
+    type: stop
+    shown: "Waiting for the grill"
+    text: "the dish waits for a free spot, in queue order."
+
+  - id: G.3
+    type: action
+    text: "The cook sears the meat for the planned time, then lets it rest."
+    to: [ { block: G.4 } ]
+  - id: G.4
+    type: next
+    target: P
+
+  - id: G.D3
+    type: definition
+    defines: G.3
+    term: "Planned time"
+    text: "per side, according to the doneness the waiter noted; resting happens off the fire."
+    values:
+      - { name: "Blue", value: "1 min" }
+      - { name: "Rare", value: "2 min" }
+      - { name: "Medium", value: "3 min" }
+      - { name: "Well done", value: "5 min" }
+      - { name: "Rest", value: "3 min" }

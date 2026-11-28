@@ -1,0 +1,8 @@
+schema: 1
+module: Faulty
+sections:
+  - { id: A, title: "Faulty section", state: written }
+  - { id: B, title: "To write", state: planned }
+map:
+  links:
+    - { from: A, to: Z }

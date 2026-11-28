@@ -1,0 +1,39 @@
+{
+  "name": "rulesketch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shows a project's business rules as a sketch you can read, comment on and answer, from plain YAML files.",
+  "scripts": {
+    "dev": "tsx server/start.ts",
+    "check": "tsx tools/check.ts",
+    "drift": "tsx tools/drift.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "skills:install": "tsx tools/install-skills.ts"
+  },
+  "packageManager": "pnpm@11.14.0",
+  "dependencies": {
+    "@xyflow/react": "13.0.2",
+    "elkjs": "0.12.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

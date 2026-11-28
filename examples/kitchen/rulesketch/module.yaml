@@ -1,0 +1,27 @@
+# Sketch of the "Kitchen" module: the kitchen of a small restaurant during lunch service.
+schema: 1
+module: Kitchen
+summary: "How an order travels through the kitchen, from the stock to the dining room."
+sections:
+  - { id: C, title: "Take an order", state: written, summary: "The waiter enters the order; it takes its place in the queue." }
+  - { id: R, title: "Reserve the stock", state: written, summary: "Dish by dish, free ingredients are reserved, or the dish is sold out." }
+  - { id: G, title: "Grill", state: written, summary: "Meat on the grill, four dishes at a time, cooked as ordered." }
+  - { id: A, title: "Sides", state: written, summary: "Griddle and fryer: sides and eggs, three dishes at a time." }
+  - { id: S, title: "Desserts", state: written, summary: "Crème caramel and fruit salad, served after the main course." }
+  - { id: P, title: "Pass and service", state: written, summary: "The chef checks, the waiter takes the table's dishes out." }
+  - { id: K, title: "Menu", state: written, kind: table, summary: "Each dish, its station, its ingredients and its replacement." }
+memo:
+  - { name: "Service", value: "12:00 – 14:30" }
+  - { name: "Grill", value: "4 dishes at a time" }
+  - { name: "Sides", value: "3 dishes at a time" }
+  - { name: "Eggs", value: "30 delivered at 10:00, no other delivery" }
+map:
+  links:
+    - { from: C, to: R, text: "order taken" }
+    - { from: R, to: G, text: "meat" }
+    - { from: R, to: A, text: "side" }
+    - { from: R, to: S, text: "dessert" }
+    - { from: G, to: P, text: "ready" }
+    - { from: A, to: P, text: "ready" }
+    - { from: S, to: P, text: "ready" }
+    - { from: R, to: K }

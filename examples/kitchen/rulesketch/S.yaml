@@ -1,0 +1,41 @@
+section:
+  id: S
+  title: "Dessert station"
+
+blocks:
+  - id: S.0
+    type: when
+    pace: entry
+    text: "A dessert arrives at the station."
+    to: [ { block: S.1 } ]
+
+  - id: S.1
+    type: question
+    text: "Does the dessert need preparing, or is it ready?"
+    to: [ { block: S.4, answer: "ready" }, { block: S.2, answer: "to prepare" } ]
+  - id: S.2
+    type: action
+    text: "The crème caramel sets in the cold for thirty minutes, in its mould."
+    to: [ { block: S.3 } ]
+  - id: S.3
+    type: action
+    text: "The cook turns it out onto the plate."
+    to: [ { block: S.4 } ]
+
+  - id: S.4
+    type: question
+    text: "Has the waiter announced that the table finished its main course?"
+    to: [ { block: S.4a, answer: "no" }, { block: S.5, answer: "yes" } ]
+  - id: S.4a
+    type: stop
+    shown: "Dessert on hold"
+    text: "until the waiter's announcement."
+  - id: S.5
+    type: next
+    target: P
+
+  - id: S.D1
+    type: definition
+    defines: S.1
+    term: "Ready"
+    text: "the fruit salad, cut in the morning. The crème caramel is made to order."

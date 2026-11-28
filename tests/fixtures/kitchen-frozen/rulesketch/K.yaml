@@ -1,0 +1,23 @@
+table:
+  id: K
+  title: "The menu"
+columns:
+  - { id: dish, title: "Dish" }
+  - { id: station, title: "Station" }
+  - { id: ingredients, title: "Ingredients" }
+  - { id: replacement, title: "Replacement if sold out" }
+rows:
+  - id: K.ribsteak
+    cells: { dish: "Rib steak", station: "grill", ingredients: "1 rib steak, butter", replacement: "Skewer" }
+  - id: K.skewer
+    cells: { dish: "Skewer", station: "grill", ingredients: "1 beef skewer", replacement: "Rib steak" }
+  - id: K.fries
+    cells: { dish: "Fries", station: "sides", ingredients: "potatoes, oil", replacement: "Mashed potatoes" }
+  - id: K.mash
+    cells: { dish: "Mashed potatoes", station: "sides", ingredients: "potatoes, milk, butter", replacement: "Fries" }
+  - id: K.cocotte
+    cells: { dish: "Baked egg", station: "sides", ingredients: "1 egg, cream", replacement: "Mashed potatoes" }
+  - id: K.caramel
+    cells: { dish: "Crème caramel", station: "desserts", ingredients: "1 egg, milk, sugar", replacement: "Fruit salad" }
+  - id: K.fruit
+    cells: { dish: "Fruit salad", station: "desserts", ingredients: "fruit of the day", replacement: "Crème caramel" }

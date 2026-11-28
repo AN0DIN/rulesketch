@@ -1,0 +1,57 @@
+section:
+  id: C
+  title: "Take an order"
+
+blocks:
+  - id: C.0
+    type: when
+    pace: event
+    text: "The waiter enters a table's order."
+    to: [ { block: C.1 } ]
+
+  - id: C.1
+    type: question
+    text: "Is it service time?"
+    to: [ { block: C.1a, answer: "no" }, { block: C.2, answer: "yes" } ]
+  - id: C.1a
+    type: stop
+    shown: "Kitchen closed"
+
+  - id: C.2
+    type: question
+    text: "Does another order arrive in the same minute?"
+    to: [ { block: C.2a, answer: "yes" }, { block: C.3, answer: "no" } ]
+  - id: C.2a
+    type: action
+    text: "The one with fewer dishes goes first; the other follows."
+    to: [ { block: C.3 } ]
+    comments:
+      - author: agent
+        awaits: choice
+        date: "2026-11-28"
+        observed: "At 12:40, table 2 (four dishes) and table 9 (one dish) order in the same minute. Table 9 goes first, although table 2 has been seated for twenty minutes."
+        problem: "The table seated first is served later, and it is the hungriest one."
+        question: "Two orders in the same minute: which one goes first?"
+        options:
+          - { key: A, text: "The table seated first in the restaurant.", recommended: true, rule: "The table seated first goes first; the other follows." }
+          - { key: B, text: "The one with more dishes.", rule: "The one with more dishes goes first; the other follows." }
+          - { key: C, text: "Leave as is: the one with fewer dishes." }
+
+  - id: C.3
+    type: next
+    text: "The order takes its place in the kitchen queue."
+    target: R
+
+  - id: C.D1
+    type: definition
+    defines: C.1
+    term: "Service time"
+    text: "the hours when the kitchen takes orders."
+    values:
+      - { name: "Opening", value: "12:00" }
+      - { name: "Last order", value: "14:30" }
+  - id: C.D3
+    type: definition
+    defines: C.3
+    term: "Place in the queue"
+    text: "the order in which orders reach the kitchen. An order never overtakes an older one."

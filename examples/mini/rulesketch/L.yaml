@@ -1,0 +1,60 @@
+section:
+  id: L
+  title: "Delivery fee of a basket"
+  sync: { status: up_to_date, checked_on: 2026-11-23 }
+  code:
+    - { file: "code/delivery.ts", symbol: deliveryFee, lines: "22-34", fingerprint: 30668aa3 }
+
+blocks:
+  - id: L.0
+    type: when
+    pace: event
+    text: "The customer opens their basket."
+    to: [ { block: L.1 } ]
+  - id: L.1
+    type: question
+    text: "Delivery to the island, and basket over 30 kg?"
+    to: [ { block: L.1a, answer: "yes" }, { block: L.2, answer: "no" } ]
+  - id: L.1a
+    type: stop
+    shown: "Too heavy for island delivery (30 kg at most)"
+  - id: L.2
+    type: question
+    text: "Off the island, does the amount reach the free delivery threshold? On the island, delivery is never free: always go to L.3."
+    to: [ { block: L.2a, answer: "yes" }, { block: L.3, answer: "no" } ]
+    comments:
+      - { text: "On the island, delivery is never free, even above the threshold. The customer must understand why they still pay.", author: owner, date: "2026-11-23", resolved: true }
+  - id: L.2a
+    type: action
+    shown: "Free delivery"
+    text: "fee set to zero."
+  - id: L.3
+    type: action
+    text: "Zone fee, plus the weight surcharge. On the island, if the free delivery threshold is reached: full rate, no discount, and the message adds, after the amount, the note in parentheses: never free on the island. Below the threshold, usual message."
+    shown: "Delivery: €(fee)"
+    see: [Z.island]
+    code:
+      - { file: "code/delivery.ts", symbol: ZONE_RATE, lines: "16", fingerprint: b1ef5c21 }
+    comments:
+      - author: agent
+        awaits: nothing
+        observed: "Since Monday, the weight surcharge starts at 5 kg instead of 10 kg, as you asked."
+
+  - id: L.D2
+    type: definition
+    defines: L.2
+    term: "Free delivery threshold"
+    text: "€50 for a loyal customer, €80 otherwise. Reached as soon as the amount equals the threshold."
+    code:
+      - { file: "code/delivery.ts", symbol: freeThreshold, lines: "18-20", fingerprint: 32b6a551 }
+    comments:
+      - author: agent
+        awaits: information
+        observed: "A loyal customer has a €55 basket and a €10 voucher: they pay €45. The free delivery threshold is €50."
+        problem: "Depending on whether the voucher counts, their delivery is free or paid."
+        question: "Does the threshold use the amount before or after vouchers?"
+  - id: L.D3
+    type: definition
+    defines: L.3
+    term: "Weight surcharge"
+    text: "above 10 kg, €2 per started 5 kg step. Zone rate: city €4, countryside €7, island €15."

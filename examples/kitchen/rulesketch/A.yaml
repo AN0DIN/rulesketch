@@ -1,0 +1,37 @@
+section:
+  id: A
+  title: "Sides station"
+
+blocks:
+  - id: A.0
+    type: when
+    pace: entry
+    text: "A dish arrives at the sides station."
+    to: [ { block: A.1 } ]
+
+  - id: A.1
+    type: question
+    text: "Does the sides station already have three dishes in progress?"
+    to: [ { block: A.1a, answer: "yes" }, { block: A.2, answer: "no" } ]
+  - id: A.1a
+    type: stop
+    shown: "Waiting for the sides station"
+    text: "the dish waits for a free spot, in queue order."
+
+  - id: A.2
+    type: action
+    text: "The cook prepares the dish: fries, mashed potatoes or baked egg."
+    to: [ { block: A.3 } ]
+  - id: A.3
+    type: action
+    text: "A ready side goes to the pass, to leave with the table's other dishes."
+    to: [ { block: A.4 } ]
+  - id: A.4
+    type: next
+    target: P
+
+  - id: A.D1
+    type: definition
+    defines: A.1
+    term: "In progress"
+    text: "on the griddle or in the fryer, from the start of cooking until the pass."

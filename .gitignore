@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.layout.json.bak
+
+# Local agent files, never published
+.claude/
+AGENTS.md
+CLAUDE.md
+.DS_Store
