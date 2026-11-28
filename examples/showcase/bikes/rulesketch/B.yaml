@@ -5,7 +5,7 @@ blocks:
   - id: B.0
     type: when
     pace: entry
-    text: "The customer rides back to a station."
+    text: "When the customer rides back to a station."
     to: [ { block: B.1 } ]
   - id: B.1
     type: question

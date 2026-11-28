@@ -9,7 +9,7 @@ blocks:
   - id: L.0
     type: when
     pace: event
-    text: "The customer opens their basket."
+    text: "When the customer opens their basket."
     to: [ { block: L.1 } ]
   - id: L.1
     type: question

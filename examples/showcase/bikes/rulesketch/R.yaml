@@ -10,7 +10,7 @@ blocks:
   - id: R.0
     type: when
     pace: event
-    text: "The customer scans the code on a docked bike."
+    text: "When the customer scans the code on a docked bike."
     trigger: "app scan → POST /rentals"
     to: [ { block: R.1 } ]
   - id: R.1

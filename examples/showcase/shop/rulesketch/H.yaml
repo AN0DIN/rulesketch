@@ -5,7 +5,7 @@ blocks:
   - id: H.0
     type: when
     pace: event
-    text: "The customer taps Add a helmet before unlocking a bike."
+    text: "When the customer taps Add a helmet before unlocking a bike."
     to: [ { block: H.1 } ]
   - id: H.1
     type: question

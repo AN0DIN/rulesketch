@@ -6,7 +6,7 @@ blocks:
   - id: C.0
     type: when
     pace: event
-    text: "The waiter enters a table's order."
+    text: "When the waiter enters a table's order."
     to: [ { block: C.1 } ]
 
   - id: C.1

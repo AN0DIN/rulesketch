@@ -11,6 +11,7 @@ Every rulesketch skill follows this guide. The reader is the **owner**: the pers
 ## Blocks
 
 - **Flow block: 18 words at most** (`text` + `shown`), usually five to twelve.
+- **Each block reads as what it is, without the legend.** A `when` block says *when* in its first words: "When the waiter enters a table's order.", "Every night at 2:00, …", "As long as a bike is docked, …" (in French: "Quand…", "Chaque nuit…", "Tant que…"). A `question` ends with "?". An `action` says what happens, in the present.
 - **No code name in `text`** (function, variable, call chain). It goes in `trigger` (on a `when` block) or in `code`.
 - **Definition: 30 words at most**, excluding `values`. Numbers go into `values` (`name`, `value`, `effect`); `effect` says what the user will notice, not the coefficient.
 - **One definition per idea in the module.** If another section already defines it, use `reuses: <id>`. Do not retell another section: point to it with a `next` block.

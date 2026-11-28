@@ -6,7 +6,7 @@ blocks:
   - id: P.0
     type: when
     pace: entry
-    text: "A ready dish arrives at the pass."
+    text: "When a ready dish arrives at the pass."
     to: [ { block: P.1 } ]
 
   - id: P.1

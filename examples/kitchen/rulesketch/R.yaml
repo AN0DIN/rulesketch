@@ -6,7 +6,7 @@ blocks:
   - id: R.0
     type: when
     pace: entry
-    text: "An order reaches the front of the queue."
+    text: "When an order reaches the front of the queue."
     to: [ { block: R.1 } ]
 
   - id: R.1
