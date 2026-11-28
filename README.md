@@ -75,7 +75,7 @@ A project keeps its sketch in `rulesketch/`: a `module.yaml` (sections, map, key
 
 Layout is computed, never stored in the YAML. Writing from the page changes only the targeted part of a file and keeps comments, key order and formatting.
 
-Full reference: [docs/format.md](docs/format.md). Example: [examples/kitchen](examples/kitchen/rulesketch).
+Full reference: [docs/format.md](docs/format.md). Example: [examples/kitchen](examples/kitchen/rulesketch). Every feature at once: [examples/showcase](examples/showcase) (`pnpm dev examples/showcase`).
 
 ## Security
 

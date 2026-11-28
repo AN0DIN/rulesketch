@@ -1,0 +1,85 @@
+section:
+  id: R
+  title: "Rent a bike"
+  status: in_code
+  sync: { status: up_to_date, checked_on: "2026-11-28" }
+  code: [ { file: "code/rental.ts", symbol: canRent } ]
+  comments:
+    - { text: "Can we rent two bikes with the same card?", author: owner, date: "2026-11-28", near: R.2, at: { dx: 300, dy: 10 } }
+blocks:
+  - id: R.0
+    type: when
+    pace: event
+    text: "The customer scans the code on a docked bike."
+    trigger: "app scan → POST /rentals"
+    to: [ { block: R.1 } ]
+  - id: R.1
+    type: question
+    text: "Is the station open?"
+    to: [ { block: R.1a, answer: "no" }, { block: R.2, answer: "yes" } ]
+  - id: R.1a
+    type: stop
+    shown: "Station closed until 6:00"
+  - id: R.2
+    type: question
+    text: "Is the customer allowed to rent?"
+    to: [ { block: R.2a, answer: "no" }, { block: R.3, answer: "yes" } ]
+    code: [ { file: "code/rental.ts", symbol: canRent } ]
+  - id: R.2a
+    type: stop
+    shown: "Rental not allowed"
+    text: "the app says why: age or card."
+  - id: R.3
+    type: question
+    text: "Which kind of bike did they scan?"
+    to: [ { block: R.3a, answer: "electric" }, { block: R.4, answer: "classic" } ]
+    see: [F.city, F.ebike]
+  - id: R.3a
+    type: question
+    text: "Is the battery charged enough for a ride?"
+    status: provisional
+    to: [ { block: R.3b, answer: "no" }, { block: R.4, answer: "yes" } ]
+    comments:
+      - author: agent
+        awaits: choice
+        date: "2026-11-28"
+        observed: "A customer scans an electric bike at 15% battery. The app lets them leave; the motor stops halfway."
+        problem: "They pedal a heavy bike uphill and ask for a refund."
+        question: "Below which battery level should an electric bike stay locked?"
+        options:
+          - { key: A, text: "Below 30%: the app suggests another bike.", recommended: true, rule: "Is the battery at 30% or more?" }
+          - { key: B, text: "Below 15% only." , rule: "Is the battery at 15% or more?" }
+          - { key: C, text: "Leave as is: any level is allowed." }
+  - id: R.3b
+    type: stop
+    shown: "Battery too low, take another bike"
+  - id: R.4
+    type: action
+    text: "The dock unlocks and the deposit is held on the card."
+    status: decided
+    shown: "Have a good ride!"
+    to: [ { block: R.5 } ]
+    comments:
+      - author: agent
+        awaits: information
+        date: "2026-11-28"
+        arrow: R.5
+        observed: "The deposit is held as soon as the dock opens, even if the customer leaves the bike docked."
+        problem: "The bank may block €150 on their card for several days."
+        question: "How long may the deposit stay held when the ride never starts?"
+  - id: R.5
+    type: next
+    target: B
+  - id: R.D2
+    type: definition
+    defines: R.2
+    term: "Allowed to rent"
+    text: "16 years old or more, with a valid bank card registered in the app."
+  - id: R.D4
+    type: definition
+    defines: R.4
+    term: "Deposit"
+    text: "Held, not charged; released when the bike is docked."
+    values:
+      - { name: "Classic bike", value: "€150", effect: "a hold on the card" }
+      - { name: "Electric bike", value: "€300", effect: "a larger hold" }

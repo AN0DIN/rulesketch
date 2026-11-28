@@ -1,0 +1,7 @@
+table: { id: P, title: "Products" }
+columns:
+  - { id: name, title: "Product" }
+  - { id: price, title: "Price" }
+rows:
+  - id: P.helmet
+    cells: { name: "Helmet rental", price: "€1 per ride" }

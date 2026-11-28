@@ -8,8 +8,12 @@ import { definitionFaults, mapGeometry, sectionGeometry } from "../src/layout/ge
 import { approxMeasurer } from "../src/layout/measure.ts";
 import { checkRouting } from "../src/layout/routing.ts";
 
-const modules = findModules(join(import.meta.dirname, "../examples"), { withSamples: true }).modules.map((m) => ({ ...m, c: loadSketch(m.folder) }));
-checkSeeAcrossModules(modules);
+const read = (dir: string) => {
+  const list = findModules(join(import.meta.dirname, dir), { withSamples: true }).modules.map((m) => ({ ...m, c: loadSketch(m.folder) }));
+  checkSeeAcrossModules(list); // modules opened together, as with "pnpm dev <folder>"
+  return list;
+};
+const modules = [...read("../examples"), ...read("../examples/showcase").map((m) => ({ ...m, key: `showcase/${m.key}` }))];
 
 describe("real examples: properties that hold for any sketch", () => {
   it("there are examples", () => expect(modules.length).toBeGreaterThan(0));

@@ -1,0 +1,30 @@
+section:
+  id: N
+  title: "Night check"
+blocks:
+  - id: N.0
+    type: when
+    pace: scheduled
+    text: "Every night at 2:00, the station checks each docked bike."
+    to: [ { block: N.1 } ]
+  - id: N.4
+    type: when
+    pace: continuous
+    text: "As long as a bike is docked, it charges."
+    to: [ { block: N.5 } ]
+  - id: N.5
+    type: stop
+    shown: "Fully charged"
+    text: "charging stops at 100%."
+  - id: N.1
+    type: question
+    text: "Did the bike report a fault today?"
+    to: [ { block: N.2, answer: "yes" }, { block: N.3, answer: "no" } ]
+  - id: N.2
+    type: action
+    text: "The bike is locked and a repair is booked for the morning."
+    shown: "Bike out of service"
+  - id: N.3
+    type: stop
+    shown: "Available"
+    text: "the bike stays available."

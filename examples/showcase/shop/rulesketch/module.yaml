@@ -1,0 +1,7 @@
+schema: 1
+module: Shop
+summary: "What the station kiosk sells next to the bikes."
+sections:
+  - { id: P, title: "Products", state: written, kind: table }
+map:
+  links: []

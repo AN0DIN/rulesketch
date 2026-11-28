@@ -1,0 +1,54 @@
+section:
+  id: B
+  title: "Bring it back"
+blocks:
+  - id: B.0
+    type: when
+    pace: entry
+    text: "The customer rides back to a station."
+    to: [ { block: B.1 } ]
+  - id: B.1
+    type: question
+    text: "Is a dock free?"
+    to: [ { block: B.1a, answer: "no" }, { block: B.2, answer: "yes" } ]
+  - id: B.1a
+    type: action
+    text: "The app shows the nearest station with a free dock and adds 15 free minutes."
+    shown: "Station full: 15 extra minutes offered"
+    to: [ { block: B.0 } ]
+  - id: B.2
+    type: question
+    text: "Does the bike report a fault when docked?"
+    to: [ { block: B.2a, answer: "yes" }, { block: B.3, answer: "no" } ]
+  - id: B.2a
+    type: next
+    target: N.2
+  - id: B.3
+    type: action
+    text: "The ride is charged, plus the late fee if any; the deposit is released."
+    shown: "Ride ended: €(price)"
+    code: [ { file: "code/rental.ts", symbol: lateFee } ]
+    see: [shop:P.helmet]
+    comments:
+      - author: agent
+        awaits: nothing
+        date: "2026-11-28"
+        observed: "Since today, the late fee is charged per started quarter of an hour, as you decided."
+      - author: agent
+        awaits: choice
+        date: "2026-11-27"
+        observed: "A customer was late by 3 minutes and paid €2."
+        problem: "It felt unfair for such a short delay."
+        question: "Should a short delay be free?"
+        options:
+          - { key: A, text: "Yes, the first 5 minutes are free.", recommended: true }
+          - { key: B, text: "Leave as is." }
+        replies:
+          - { text: "A — Yes, the first 5 minutes are free.", author: owner, date: "2026-11-27" }
+        resolved: true
+  - id: B.D3
+    type: definition
+    defines: B.3
+    term: "Late fee"
+    reuses: R.D4
+    text: "€2 per started quarter of an hour beyond the rented time."

@@ -1,0 +1,30 @@
+# Technical demo: uses every feature of the format once (see ../../README.md).
+schema: 1
+module: Bike rental
+summary: "How a customer rents a bike at the station and brings it back."
+status: provisional
+sections:
+  - { id: R, title: "Rent a bike", state: written, summary: "The customer scans a bike and unlocks it." }
+  - { id: B, title: "Bring it back", state: written, summary: "The customer docks the bike; the ride is charged." }
+  - { id: N, title: "Night check", state: written, summary: "Every night, the station checks bikes and batteries." }
+  - { id: F, title: "Fleet", state: written, kind: table, summary: "Each bike type, its battery and its price." }
+  - { id: X, title: "Subscriptions", state: planned, summary: "Monthly passes, to design later." }
+memo:
+  - { name: "Opening", value: "6:00 – 23:00" }
+  - { name: "Deposit", value: "€150" }
+  - { name: "Station", value: "20 docks" }
+map:
+  links:
+    - { from: R, to: B, text: "ride" }
+    - { from: B, to: N, text: "damaged", double: true }
+    - { from: R, to: F }
+    - { from: B, to: X, text: "pass" }
+comments:
+  - author: agent
+    awaits: opinion
+    date: "2026-11-28"
+    on: X
+    observed: "Subscriptions are only a title for now. Regular customers pay each ride like a tourist."
+    problem: "Without a pass, a daily commuter pays about €60 a month."
+    question: "Do you want subscriptions in the first version?"
+  - { text: "Shall we add a section for theft?", author: owner, date: "2026-11-28", near: N, at: { dx: 260, dy: 40 } }
