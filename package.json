@@ -10,7 +10,8 @@
     "drift": "tsx tools/drift.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "skills:install": "tsx tools/install-skills.ts"
+    "skills:install": "tsx tools/install-skills.ts",
+    "eval:to-code": "tsx evals/to-code/run.ts"
   },
   "packageManager": "pnpm@11.14.0",
   "dependencies": {

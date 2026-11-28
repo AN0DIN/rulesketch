@@ -1,0 +1,86 @@
+section:
+  id: L
+  title: "Delivery fee of a basket"
+  sync: { status: up_to_date, checked_on: 2026-11-23 }
+  code:
+    - { file: "code/delivery.ts", symbol: deliveryFee, lines: "22-34", fingerprint: 30668aa3 }
+
+blocks:
+  - id: L.0
+    type: when
+    pace: event
+    text: "The customer opens their basket."
+    to: [ { block: L.1 } ]
+  - id: L.1
+    type: question
+    text: "Delivery to the island, and basket over 30 kg?"
+    to: [ { block: L.1a, answer: "yes" }, { block: L.2, answer: "no" } ]
+  - id: L.1a
+    type: stop
+    shown: "Too heavy for island delivery (30 kg at most)"
+    comments:
+      - { author: agent, awaits: opinion, date: "2026-11-26", observed: "Inès's island basket weighs 32 kg. She reads “Too heavy for island delivery” and leaves without ordering.", problem: "She does not know that removing 2 kg would be enough.", question: "I suggest adding how many kilos to remove, for example “: remove 2 kg”. OK?", replies: [ { text: "OK", author: owner, date: "2026-11-27" } ] }
+  - id: L.2
+    type: question
+    text: "Off the island, does the amount reach the free delivery threshold? On the island, delivery is never free: always go to L.3."
+    to: [ { block: L.2a, answer: "yes" }, { block: L.3, answer: "no" } ]
+    comments:
+      - { text: "On the island, delivery is never free, even above the threshold. The customer must understand why they still pay.", author: owner, date: "2026-11-23", resolved: true }
+  - id: L.2a
+    type: action
+    shown: "Free delivery"
+    text: "fee set to zero."
+    comments:
+      - { author: agent, awaits: choice, date: "2026-11-26", observed: "Marc reaches the threshold in the countryside. He reads only “Free delivery” and does not know he saved €7.", problem: "The customer does not see what free delivery saves them.", question: "Should the free delivery message say how much is saved?", options: [ { key: A, text: "Yes: say the amount saved.", recommended: true, rule: "fee set to zero; the message says the amount saved." }, { key: B, text: "The message stays “Free delivery”.", keep: true } ], replies: [ { text: "Neither: keep “Free delivery” and add, in parentheses, how much the customer saves.", author: owner, date: "2026-11-27" } ] }
+  - id: L.3
+    type: action
+    text: "Zone fee, plus the weight surcharge. On the island, if the free delivery threshold is reached: full rate, no discount, and the message adds, after the amount, the note in parentheses: never free on the island. Below the threshold, usual message."
+    shown: "Delivery: €(fee)"
+    code:
+      - { file: "code/delivery.ts", symbol: ZONE_RATE, lines: "16", fingerprint: b1ef5c21 }
+    comments:
+      - author: agent
+        awaits: nothing
+        observed: "Since Monday, the weight surcharge starts at 5 kg instead of 10 kg, as you asked."
+
+  - id: L.D2
+    type: definition
+    defines: L.2
+    term: "Free delivery threshold"
+    text: "€50 for a loyal customer, €80 otherwise. Reached as soon as the amount equals the threshold."
+    code:
+      - { file: "code/delivery.ts", symbol: freeThreshold, lines: "18-20", fingerprint: 32b6a551 }
+    comments:
+      - author: agent
+        awaits: information
+        observed: "A loyal customer has a €55 basket and a €10 voucher: they pay €45. The free delivery threshold is €50."
+        problem: "Depending on whether the voucher counts, their delivery is free or paid."
+        question: "Does the threshold use the amount before or after vouchers?"
+  - id: L.D3
+    type: definition
+    defines: L.3
+    term: "Weight surcharge"
+    text: "above 10 kg, €1 per started kilo."
+    comments:
+      - { author: agent, awaits: choice, date: "2026-11-26", observed: "Paul orders 10.5 kg for the countryside. He pays €2 more than for 10 kg, as much as for 15 kg.", problem: "Half a kilo too many costs as much as five.", question: "How should the surcharge count the weight above 10 kg?", options: [ { key: A, text: "€1 per started kilo above 10 kg.", recommended: true, rule: "above 10 kg, €1 per started kilo." }, { key: B, text: "€2 per started 5 kg step.", keep: true } ], replies: [ { text: "A — €1 per started kilo above 10 kg.", author: owner, date: "2026-11-27" } ] }
+    status: decided
+  - id: L.DZ
+    type: definition
+    defines: L.3
+    term: "Zone rate"
+    text: "base fee of each delivery zone."
+    values:
+      - { name: "City", value: "€4", effect: "free above the threshold" }
+      - { name: "Countryside", value: "€7", effect: "free above the threshold" }
+      - { name: "Island", value: "€15", effect: "never free; basket limited to 30 kg" }
+    comments:
+      - author: agent
+        awaits: choice
+        observed: "A customer orders every week for the island. She pays the island delivery at full rate, like a new customer."
+        problem: "She complains about paying more than mainland customers, with no gesture at all."
+        question: "Should loyal customers get a reduced rate on the island?"
+        options:
+          - { key: A, text: "Yes, half price after ten orders.", recommended: true }
+          - { key: B, text: "Nothing changes.", keep: true }
+        replies: [ { text: "B — Nothing changes.", author: owner, date: "2026-11-27" } ]
+    status: decided

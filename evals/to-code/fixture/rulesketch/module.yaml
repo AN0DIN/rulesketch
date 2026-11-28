@@ -1,0 +1,7 @@
+# Fixture of evals/to-code: examples/mini after the owner answered in the page (see make-fixture.ts).
+schema: 1
+module: Delivery
+sample: true # test example: hidden when the examples/ folder is opened
+summary: "What the customer pays to have their basket delivered."
+sections:
+  - { id: L, title: "Delivery fee", state: written }
