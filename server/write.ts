@@ -97,7 +97,7 @@ function readOperation(d: Record<string, unknown>): Operation {
         if (typeof value !== "string" || value.length > 20000) throw new Refusal(`Value of "${field}": text expected.`);
         values[field as TextField] = value;
       }
-      return { action: "text", ref, values };
+      return { action: "text", ref, values, owner: { date: today } };
     }
     case "comment_add": {
       const at = d.at && typeof d.at === "object" ? { dx: num((d.at as Record<string, unknown>).dx, "at.dx"), dy: num((d.at as Record<string, unknown>).dy, "at.dy") } : undefined;

@@ -43,7 +43,7 @@ export type Reply = z.infer<typeof Reply>;
 
 /**
  * Comment ("like Figma"): a pin and its thread. The ONLY comment mechanism of the format.
- * What it refers to: the element that holds the list (block, table row), or, when it is free,
+ * What it refers to: the element that holds the list (block), or, when it is free,
  * the section / the map, with an anchor (`near` / `on`).
  * - Owner comment: `text`.
  * - Agent comment: `awaits` (what it expects from the owner), then `observed` (what the product does, with a real example),
@@ -128,7 +128,6 @@ export const Block = z.strictObject({
   target: z.string().optional(), // next: a section ("K2") or a block ("K2.3")
   pace: z.enum(PACE_NAMES, { error: (e) => `unknown pace "${String(e.input)}" (expected: ${PACE_NAMES.join(", ")})` }).optional(), // when: required (convention check)
   trigger: z.string().optional(), // when: technical path that triggers it, for code readers
-  see: z.array(shortText).default([]), // table rows cited: "K.omelette", or "module:K.omelette" for another module
   code: z.array(CodeLink).default([]),
   status, // status of the rule (otherwise the section's, then the module's)
   comments,
@@ -148,35 +147,11 @@ export const Section = z.strictObject({
 });
 export type Section = z.infer<typeof Section>;
 
-/** "Table" page: a list (not a flow). Declared columns, one row per item. */
-export const Column = z.strictObject({
-  id: z.string().regex(/^[a-z][a-z0-9_]*$/, "column id: lowercase letters, digits and _ (e.g. brings)"),
-  title: shortText,
-});
-export const Row = z.strictObject({
-  id: shortText, // stable id, prefixed with the page id (e.g. K.omelette)
-  cells: z.record(z.string(), z.union([z.string(), z.number()]).transform(String)),
-  code: z.array(CodeLink).default([]),
-  comments,
-});
-export type Row = z.infer<typeof Row>;
-export const Table = z.strictObject({
-  table: z.strictObject({
-    id: shortText,
-    title: shortText,
-    code: z.array(CodeLink).default([]),
-    comments, // comments on the whole page
-  }),
-  columns: z.array(Column).min(1),
-  rows: z.array(Row).min(1),
-});
-export type Table = z.infer<typeof Table>;
-
-export const KINDS = ["flow", "table"] as const;
 
 export const SectionEntry = z.strictObject({
   id: shortText,
-  kind: z.enum(KINDS, { error: (e) => `unknown kind "${String(e.input)}" (expected: flow, table)` }).default("flow"),
+  // table pages were removed in 0.2.0: a list the owner decides goes into a definition's values
+  kind: z.literal("flow", { error: () => "table pages were removed (rulesketch 0.2.0): put the list into the values of a definition, next to the rule that uses it, and remove kind" }).optional(),
   title: shortText, // short title, for the map
   state: z.enum(["written", "planned"]),
   file: z.string().optional(), // default <id>.yaml
@@ -210,31 +185,26 @@ export type Layout = z.infer<typeof Layout>;
 export interface LoadedSketch {
   module: Module;
   sections: Record<string, Section>;
-  tables: Record<string, Table>; // pages of kind "table", by id
   layouts: Record<string, Layout>;
   diagnostics: Diagnostic[]; // reading, schema and convention: a single check (src/format/analyze.ts)
 }
 
 /** A comment of the module, wherever it is. Empty `section` = map. No `ref` = free comment (or page comment). */
-export interface PlacedComment { key: string; section: string; ref?: string; index: number; kind: "map" | "flow" | "table"; c: Comment }
+export interface PlacedComment { key: string; section: string; ref?: string; index: number; kind: "map" | "flow"; c: Comment }
 
 /** Stable key in the address (?comment=…): section, ref (or "_"), position in the list. */
 export const commentKey = (section: string, ref: string | undefined, index: number) => `${section || "map"}~${ref ?? "_"}~${index}`;
 
-export function allComments(c: Pick<LoadedSketch, "module" | "sections" | "tables">): PlacedComment[] {
+export function allComments(c: Pick<LoadedSketch, "module" | "sections">): PlacedComment[] {
   const out: PlacedComment[] = [];
   const add = (section: string, ref: string | undefined, kind: PlacedComment["kind"], list: Comment[]) =>
     list.forEach((x, index) => out.push({ key: commentKey(section, ref, index), section, ref, index, kind, c: x }));
   add("", undefined, "map", c.module.comments ?? []);
   for (const s of c.module.sections) {
-    const sec = c.sections[s.id], tab = c.tables?.[s.id];
+    const sec = c.sections[s.id];
     if (sec) {
       add(s.id, undefined, "flow", sec.section.comments);
       for (const b of sec.blocks) add(s.id, b.id, "flow", b.comments);
-    }
-    if (tab) {
-      add(s.id, undefined, "table", tab.table.comments);
-      for (const r of tab.rows) add(s.id, r.id, "table", r.comments);
     }
   }
   return out;

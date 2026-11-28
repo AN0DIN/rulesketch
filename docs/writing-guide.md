@@ -16,7 +16,7 @@ Every rulesketch skill follows this guide. The reader is the **owner**: the pers
 - **One definition per idea in the module.** If another section already defines it, use `reuses: <id>`. Do not retell another section: point to it with a `next` block.
 - **Link inside a section = a `to` arrow**, never a sentence naming an id. A `next` block only targets another section. Every `when` block has a `pace`.
 - **At most 20 flow blocks** per section (30 blocks in all). Beyond that, split: the first part keeps the id, the next one takes `<id>2`, declared in `module.yaml`.
-- A list rather than a sequence (what each item provides, settings…) is a `kind: table` page, cited from a block with `see: [K.item]`.
+- **A list goes into a definition's `values`, next to the rule that uses it**, only if the owner could want a value different or the user notices the difference (prices, rates, replacement pairs). Everything else (ingredients, battery range, settings) stays in the code: the sketch is not a configuration file.
 
 Bad: `text: "Scores each candidate: base score times mood, halved if it was the last pastime, times a random factor (0.75 to 1.25)."`
 Good: `text: "They pick according to mood, tiredness and wish to talk."`, plus a definition whose `values` say `effect: "avoids doing the same thing twice"`.
@@ -57,7 +57,23 @@ Each agent comment says **what is expected of the owner** and is understood **on
 Each rule carries a `status` (on the block, or by default on the section header or in `module.yaml`):
 `in_code` (you read it in the code), `provisional` (you chose it, without the owner's agreement), `decided` (the owner settled it). Never set `decided` without an owner's reply.
 
-When a decision contradicts other blocks (same module or cited modules): align them, mark them `provisional`, and put an `awaits: opinion` comment on each that quotes the decision ("You decided in P.1a that …; I aligned this rule. OK?").
+When a decision contradicts other blocks (same module, or a definition reused elsewhere): align them, mark them `provisional`, and put an `awaits: opinion` comment on each that quotes the decision ("You decided in P.1a that …; I aligned this rule. OK?").
+
+## Before you hand over: hunt
+
+The owner reads rules; finding the contradictions between them is your job, not theirs. Before ending any skill that wrote or changed the sketch, run these seven checks on the sections you touched and on what they lead to. Each hit becomes an agent comment on the block where it shows (usually `awaits: choice`), never a note in your reply only.
+
+1. **Same thing, two places**: a number or word written in the memo, in `values`, in a text and in the code. Do they agree?
+2. **Every loop**: what stops it, and what bounds it (three full stations in a row, two sold-out twins)?
+3. **Every question**: is every answer drawn, including "neither" and "both"?
+4. **Every action**: what if it fails (payment refused, nothing free, the user leaves)?
+5. **Two rules at the same moment**: which one wins?
+6. **Every decision**: which other blocks does it contradict, including where a definition is reused?
+7. **One word, two meanings**: the same term used in two sections with different meanings.
+
+`pnpm check` catches two of them mechanically (`REUSE_OTHER_WORD`, `MEMO_DISAGREES`); the rest is reading. End your reply with one line: "Hunted: 7 checks, N questions added" (and where).
+
+The owner's page shows only errors. Warnings (`pnpm check`) are for you: fix them, or turn them into questions when only the owner can decide.
 
 ## Always
 

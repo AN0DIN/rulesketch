@@ -78,22 +78,3 @@ export function findModules(folder: string, o: { withSamples?: boolean } = {}): 
     return { several: true, modules };
   }
 }
-
-/** "see" pointing to another module (`kitchen:K.omelette`): checked only when the modules are read together.
- * Adds UNKNOWN_SEE_OTHER_MODULE to the diagnostics of the citing module. */
-export function checkSeeAcrossModules(loaded: { key: string; c: LoadedSketch }[]) {
-  const rows = new Map(loaded.map(({ key, c }) => [key, new Set(Object.values(c.tables).flatMap((t) => t.rows.map((r) => r.id)))]));
-  for (const { c } of loaded)
-    for (const [id, sec] of Object.entries(c.sections)) {
-      const file = c.module.sections.find((s) => s.id === id)?.file ?? `${id}.yaml`;
-      for (const b of sec.blocks)
-        for (const v of b.see) {
-          const i = v.indexOf(":");
-          if (i < 0) continue;
-          const [mod, ref] = [v.slice(0, i), v.slice(i + 1)];
-          const r = rows.get(mod);
-          if (!r || !r.has(ref))
-            c.diagnostics.push(diag("UNKNOWN_SEE_OTHER_MODULE", file, `"see" cites ${v}: ${r ? `no row ${ref} in module ${mod}` : `no module ${mod} opened with this one`}`, { ref: b.id }));
-        }
-    }
-}

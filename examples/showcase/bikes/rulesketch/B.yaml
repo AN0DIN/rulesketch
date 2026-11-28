@@ -28,7 +28,6 @@ blocks:
     text: "The ride is charged, plus the late fee if any; the deposit is released."
     shown: "Ride ended: €(price)"
     code: [ { file: "code/rental.ts", symbol: lateFee } ]
-    see: [shop:P.helmet]
     comments:
       - author: agent
         awaits: nothing
@@ -49,6 +48,10 @@ blocks:
   - id: B.D3
     type: definition
     defines: B.3
-    term: "Late fee"
+    term: "Deposit"
     reuses: R.D4
+  - id: B.D4
+    type: definition
+    defines: B.3
+    term: "Late fee"
     text: "€2 per started quarter of an hour beyond the rented time."

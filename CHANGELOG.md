@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.2.0 — 2026-11-28
+
+What the owner sees is reduced to what they decide; finding contradictions becomes the agent's job.
+
+- **Rule state by styling**: no more "already in code" tag on every block. In the product: plain. Chosen by the agent: dashed orange outline. Decided by the owner, not coded yet: green outline with ✓. Answered but not rewritten yet: dotted green, "written soon".
+- **The side panel is replaced by a small window** next to the clicked block: comment, history of settled decisions and agent notices, what else the rule touches (reuses, sections leading here), edit text, copy for the agent (id, code links, trigger).
+- **Editing a rule's text from the page marks it decided** and leaves a resolved owner comment with the previous text.
+- **Table pages are removed** (`kind: table`, `see`, cross-module citations): a list the owner decides goes into a definition's `values`; other lists stay in the code. Old files get an error that says how to migrate.
+- **Hunting inconsistencies**: a seven-check list in the writing guide, run by every skill that writes; two new checks, `REUSE_OTHER_WORD` (error) and `MEMO_DISAGREES` (agent warning).
+- The owner's page shows errors only; warnings stay in `pnpm check`. Ids are small and grey; `trigger` and code links are no longer drawn; a `next` to a block shows the target's section and text; definitions show all their values.
+- Examples migrated: the kitchen menu became the replacement pairs of `R.D3`; `examples/showcase` added.
+
+
+## 0.1.0 — 2026-11-28
 
 First public version.
 

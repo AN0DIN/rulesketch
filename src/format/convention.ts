@@ -1,5 +1,5 @@
 // Convention rules of the sketch (beyond the schema). Pure module.
-import type { Comment, Module, Section, Table } from "./schema.ts";
+import type { Comment, Module, Section } from "./schema.ts";
 import { diag, type Diagnostic } from "./diagnostics.ts";
 
 export type Locate = (file: string, path: (string | number)[], key?: string) => { line?: number; column?: number };
@@ -33,8 +33,8 @@ export function nearlyIdentical(a: string, b: string): boolean {
 }
 
 type Report = (code: string, message: string, path?: (string | number)[]) => void;
-/** Where the list is: on an element (block, row), free in a section / a table, or on the map. */
-type Place = { kind: "block"; to: Set<string> } | { kind: "row" } | { kind: "section"; blocks: Set<string> } | { kind: "table" } | { kind: "map"; sections: Set<string> };
+/** Where the list is: on a block, free in a section, or on the map. */
+type Place = { kind: "block"; to: Set<string> } | { kind: "section"; blocks: Set<string> } | { kind: "map"; sections: Set<string> };
 
 /** Checks a list of comments according to the place that holds it. */
 export function checkComments(list: Comment[], place: Place, at: Report, base: (string | number)[] = ["comments"]) {
@@ -44,8 +44,6 @@ export function checkComments(list: Comment[], place: Place, at: Report, base: (
     if (place.kind === "block") {
       forbidden("near"), forbidden("on");
       if (c.arrow !== undefined && !place.to.has(c.arrow)) at("COMMENT_UNKNOWN_ANCHOR", `arrow to "${c.arrow}": this block has no arrow to it`, [...here, "arrow"]);
-    } else if (place.kind === "row" || place.kind === "table") {
-      forbidden("near"), forbidden("on"), forbidden("arrow");
     } else if (place.kind === "section") {
       forbidden("on"), forbidden("arrow");
       if (!c.near) at("COMMENT_WITHOUT_ANCHOR", "free comment without \"near\" (nearest block)", here);
@@ -98,9 +96,8 @@ function checkWriting(c: Comment, at: Report, here: (string | number)[]) {
   }
 }
 
-export function checkConvention(c: { module: Module; sections: Record<string, Section>; tables?: Record<string, Table> }, loc: Locate = noPosition): Diagnostic[] {
+export function checkConvention(c: { module: Module; sections: Record<string, Section> }, loc: Locate = noPosition): Diagnostic[] {
   const out: Diagnostic[] = [];
-  const tables = c.tables ?? {};
   const sectionIds = new Set<string>();
   c.module.sections.forEach((s, i) => {
     if (sectionIds.has(s.id)) out.push(diag("DUPLICATE_SECTION", "module.yaml", `section ${s.id} declared twice`, loc("module.yaml", ["sections", i])));
@@ -113,9 +110,6 @@ export function checkConvention(c: { module: Module; sections: Record<string, Se
       if (!sectionIds.has(end))
         out.push(diag("MAP_UNKNOWN_SECTION", "module.yaml", `link ${l.from} → ${l.to}: unknown section "${end}"`, loc("module.yaml", ["map", "links", i])));
   });
-
-  const tableRows = new Map<string, string>(); // row id -> page
-  for (const [id, t] of Object.entries(tables)) for (const r of t.rows) tableRows.set(r.id, id);
 
   checkComments(c.module.comments ?? [], { kind: "map", sections: sectionIds }, (code, message, path = []) => out.push(diag(code, "module.yaml", message, loc("module.yaml", path))));
 
@@ -184,6 +178,9 @@ export function checkConvention(c: { module: Module; sections: Record<string, Se
         if (b.reuses) {
           const o = blocksById.get(b.reuses);
           if (!o || o.type !== "definition" || o.reuses) at("UNKNOWN_REUSE", `"reuses" points to ${b.reuses}, which is not a written definition`, ["reuses"]);
+          // a reuse shows the original as is: its own word or text would be silently replaced by another meaning
+          else if (b.term?.trim() && normalize(b.term).join(" ") !== normalize(o.term ?? "").join(" ")) at("REUSE_OTHER_WORD", `"${b.term}" reuses ${b.reuses}, which defines "${o.term}"`, ["term"]);
+          else if (b.text.trim() || b.values.length) at("REUSE_OTHER_WORD", `reuses ${b.reuses} but writes its own ${b.text.trim() ? "text" : "values"}, which the page replaces with the original's`, [b.text.trim() ? "text" : "values"]);
         } else {
           if (!b.term?.trim()) at("DEFINITION_WITHOUT_TERM", "DEFINITION without \"term\"");
           const term = normalize(b.term ?? "").join(" ");
@@ -204,9 +201,6 @@ export function checkConvention(c: { module: Module; sections: Record<string, Se
         if (x.author === "agent" && x.awaits === "choice" && x.replies.some((r) => r.author === "owner") && b.status !== "decided")
           at("DECISION_NOT_APPLIED", "choice settled by the owner, but the block was not rewritten (\"status: decided\" missing)", ["comments", j]);
       });
-      b.see.forEach((v, j) => {
-        if (!v.includes(":") && !tableRows.has(v)) at("UNKNOWN_SEE", `"see" cites ${v}, which is not a table row of the module`, ["see", j]);
-      });
 
       if (b.type === "when" && !b.pace) at("PACE_MISSING", "WHEN without a pace");
       if (b.type !== "when" && b.pace) at("PACE_OUTSIDE_WHEN", "\"pace\" on a block that is not a WHEN", ["pace"]);
@@ -220,25 +214,15 @@ export function checkConvention(c: { module: Module; sections: Record<string, Se
     });
   }
 
-  for (const [secId, t] of Object.entries(tables)) {
-    const f = c.module.sections.find((s) => s.id === secId)?.file ?? `${secId}.yaml`;
-    const columns = new Set<string>();
-    t.columns.forEach((col, i) => {
-      if (columns.has(col.id)) out.push(diag("TABLE_DUPLICATE_COLUMN", f, `column "${col.id}" declared twice`, loc(f, ["columns", i])));
-      columns.add(col.id);
-    });
-    checkComments(t.table.comments, { kind: "table" }, (code, message, path = []) => out.push(diag(code, f, message, loc(f, ["table", ...path]))));
-    t.rows.forEach((r, i) => {
-      const at = (code: string, message: string, path: (string | number)[] = [], key?: string) =>
-        out.push(diag(code, f, message, { ref: r.id, ...loc(f, ["rows", i, ...path], key) }));
-      if (seen.has(r.id)) at("DUPLICATE_ID", `id ${r.id} already taken (section ${seen.get(r.id)})`, ["id"]);
-      else seen.set(r.id, secId);
-      if (sectionIds.has(r.id)) at("ID_IS_SECTION_NAME", `id identical to a section name`, ["id"]);
-      if (!new RegExp(`^${secId}[.\\d]`).test(r.id)) at("ID_OUTSIDE_SECTION", `the id must start with "${secId}" followed by a dot or a digit`, ["id"]);
-      for (const k of Object.keys(r.cells)) if (!columns.has(k)) at("TABLE_UNKNOWN_COLUMN", `cell "${k}": no column with this name`, ["cells"], k);
-      if (!Object.values(r.cells).some((v) => v.trim())) at("TABLE_EMPTY_ROW", "row without any filled cell", ["cells"]);
-      checkComments(r.comments, { kind: "row" }, at);
-    });
-  }
+  // The same number written in two places must agree: a key number of the map against the definitions.
+  const definitions = Object.entries(c.sections).flatMap(([sid, s]) => s.blocks.filter((b) => b.type === "definition" && !b.reuses).map((b) => ({ sid, b })));
+  c.module.memo.forEach((m, i) => {
+    const name = normalize(m.name).join(" "), value = normalize(m.value).join(" ");
+    for (const { b } of definitions) {
+      const row = b.values.find((v) => normalize(v.name).join(" ") === name);
+      const differs = row ? normalize(row.value).join(" ") !== value : normalize(b.term ?? "").join(" ") === name && !normalize([b.text, ...b.values.map((v) => v.value)].join(" ")).join(" ").includes(value);
+      if (differs) out.push(diag("MEMO_DISAGREES", "module.yaml", `key number "${m.name}: ${m.value}" disagrees with ${b.id} (${row ? `${row.name}: ${row.value}` : b.text})`, { ref: b.id, ...loc("module.yaml", ["memo", i]) }));
+    }
+  });
   return out;
 }

@@ -6,7 +6,7 @@ A project keeps its sketch in a folder named `rulesketch/`:
 my-project/
   rulesketch/
     module.yaml        # the module: sections, map, key numbers
-    C.yaml             # one file per written section (flow or table)
+    C.yaml             # one file per written section
     C.layout.json      # optional manual nudges of block positions
     map.layout.json    # optional manual nudges of the map
 ```
@@ -23,7 +23,6 @@ status: provisional                                        # optional default st
 sample: true                                               # optional: hidden when a folder of several projects is opened
 sections:
   - { id: C, title: "Take an order", state: written, summary: "The waiter enters the order." }
-  - { id: K, title: "Menu", state: written, kind: table }
   - { id: X, title: "Later", state: planned }
 memo:                                                      # optional key numbers, shown on the map
   - { name: "Service", value: "12:00 – 14:30" }
@@ -34,7 +33,8 @@ map:
 comments: []                                               # comments on the map (see Comments)
 ```
 
-- `kind`: `flow` (default) or `table`. `state`: `written` or `planned`. `file`: defaults to `<id>.yaml`.
+- `state`: `written` or `planned`. `file`: defaults to `<id>.yaml`. (`kind: table` was removed in 0.2.0: a list the owner decides goes into a definition's `values`.)
+- `memo` and the definitions must agree: `pnpm check` warns (`MEMO_DISAGREES`) when a key number differs from a definition's value or term with the same name.
 - `summary` of a section: 15 words at most.
 
 ## Flow section (`<id>.yaml`)
@@ -72,34 +72,18 @@ blocks:
 | `shown` | `stop`, others | Text the end user reads on screen, without quotes (the tool adds them). |
 | `to` | flow blocks | Arrows: `{ block, answer? }`. The last arrow continues downwards, the others go right. |
 | `pace` | `when` | `continuous`, `event`, `scheduled` or `entry` (entered from another section). Required. |
-| `trigger` | `when` | Technical path that triggers it, shown small, for code readers. |
+| `trigger` | `when` | Technical path that triggers it, for code readers. Not drawn; included in "Copy for the agent". |
 | `target` | `next` | Another section (`R`) or a block of another section (`R.3`). |
 | `defines`, `term` | `definition` | The block that uses the word, and the word. 30 words at most. |
-| `values` | `definition` | Small table: `{ name, value, effect? }`; `effect` is what the user notices. |
-| `reuses` | `definition` | Id of a definition written in another section, shown as is. |
-| `see` | any | Table rows cited: `K.fries`, or `module:K.fries` for another module. |
+| `values` | `definition` | Small table: `{ name, value, effect? }`; `effect` is what the user notices. All rows are drawn. |
+| `reuses` | `definition` | Id of a definition written in another section, shown as is. Its own `term` (if any) must be the same word, and it writes no `text` or `values` (`REUSE_OTHER_WORD`). |
 | `code` | any | Links to code: `{ file, symbol?, lines?, fingerprint?, note? }`. The symbol is authoritative. |
-| `status` | any | `decided` (by the owner), `provisional` (chosen by the agent), `in_code` (the code already does it). Inherited from the section, then the module. |
+| `status` | any | `decided` (by the owner), `provisional` (chosen by the agent), `in_code` (the code already does it). Inherited from the section, then the module. Drawn as the block's outline: plain for `in_code`, dashed orange for `provisional`, green with ✓ for `decided`; dotted green "written soon" while an answered choice has not been applied (`DECISION_NOT_APPLIED`). |
 | `comments` | any | See below. |
-
-## Table page
-
-```yaml
-table: { id: K, title: "The menu" }
-columns:
-  - { id: dish, title: "Dish" }
-  - { id: station, title: "Station" }
-rows:
-  - id: K.fries
-    cells: { dish: "Fries", station: "sides" }
-    comments: []
-```
-
-Column ids: lowercase letters, digits and `_`. A block cites a row with `see: [K.fries]`; the row shows "cited by".
 
 ## Comments
 
-One mechanism for everything: a pin and its thread. It can sit on a block, a table row, a section (free comment, with `near`), a table page, or the map (`on` a section, or free with `near`).
+One mechanism for everything: a pin and its thread. It can sit on a block, an arrow, a section (free comment, with `near`), or the map (`on` a section, or free with `near`).
 
 Owner comment:
 
@@ -126,6 +110,7 @@ Agent comment (rules for writing them: [writing-guide.md](writing-guide.md)):
 
 - `at: { dx, dy }`: pin position in canvas pixels from the top-left corner of the anchor. `arrow: <id>`: the pin sits on the arrow from this block to that id.
 - Clicking an option fills the reply with "A — option text". If the option has a `rule`, the tool also rewrites the block text and sets `status: decided`.
+- Editing a block's text from the page also sets `status: decided` and adds a resolved owner comment "Rewrote the rule. Before, …", so the edit shows in the block's history and agents can align the rest.
 - A resolved comment disappears from the canvas but stays in the file with its replies, so agents can read the decision.
 - Writing from the page (`POST /api/write`) only touches the targeted `comments` list or field; everything else in the file is kept as is.
 
@@ -135,4 +120,4 @@ Positions are computed, never stored in the YAML. Optional nudges go in `<sectio
 
 ## Addresses in the page
 
-`#/` map · `#/C` section or table · `#/C/C.2` block or row selected · `?comment=<key>` comment thread open. With several projects, prefix with the project folder name: `#/kitchen/C/C.2`. Options: `?errors` (list of errors expanded), `?all` (whole section on screen), `?legend`.
+`#/` map · `#/C` section · `#/C/C.2` block selected (its small window open) · `?comment=<key>` comment thread open. With several projects, prefix with the project folder name: `#/kitchen/C/C.2`. Options: `?errors` (list of errors expanded), `?all` (whole section on screen), `?legend`.

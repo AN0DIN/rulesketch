@@ -1,0 +1,20 @@
+section:
+  id: H
+  title: "Rent a helmet"
+blocks:
+  - id: H.0
+    type: when
+    pace: event
+    text: "The customer taps Add a helmet before unlocking a bike."
+    to: [ { block: H.1 } ]
+  - id: H.1
+    type: question
+    text: "Is a helmet left in the kiosk?"
+    to: [ { block: H.1a, answer: "no" }, { block: H.2, answer: "yes" } ]
+  - id: H.1a
+    type: stop
+    shown: "No helmet left at this station"
+  - id: H.2
+    type: action
+    text: "The kiosk opens and €1 is added to the ride."
+    shown: "Helmet unlocked"

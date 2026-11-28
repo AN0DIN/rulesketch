@@ -3,15 +3,13 @@
 // (frozen copy) or examples/mini (sample module).
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
-import { loadSketch, checkSeeAcrossModules, findModules } from "../src/format/load.ts";
+import { loadSketch, findModules } from "../src/format/load.ts";
 import { definitionFaults, mapGeometry, sectionGeometry } from "../src/layout/geometry.ts";
 import { approxMeasurer } from "../src/layout/measure.ts";
 import { checkRouting } from "../src/layout/routing.ts";
 
 const read = (dir: string) => {
-  const list = findModules(join(import.meta.dirname, dir), { withSamples: true }).modules.map((m) => ({ ...m, c: loadSketch(m.folder) }));
-  checkSeeAcrossModules(list); // modules opened together, as with "pnpm dev <folder>"
-  return list;
+  return findModules(join(import.meta.dirname, dir), { withSamples: true }).modules.map((m) => ({ ...m, c: loadSketch(m.folder) }));
 };
 const modules = [...read("../examples"), ...read("../examples/showcase").map((m) => ({ ...m, key: `showcase/${m.key}` }))];
 
@@ -24,7 +22,7 @@ describe("real examples: properties that hold for any sketch", () => {
       });
       it("every section declared written is read", () => {
         const written = c.module.sections.filter((s) => s.state === "written").map((s) => s.id).sort();
-        expect([...Object.keys(c.sections), ...Object.keys(c.tables)].sort()).toEqual(written);
+        expect(Object.keys(c.sections).sort()).toEqual(written);
       });
       const title = (id: string) => c.module.sections.find((s) => s.id === id)?.title;
       it("map: arrows without shared segments or crossings, labels clear", () => {

@@ -1,7 +1,6 @@
 schema: 1
 module: Shop
 summary: "What the station kiosk sells next to the bikes."
+status: provisional
 sections:
-  - { id: P, title: "Products", state: written, kind: table }
-map:
-  links: []
+  - { id: H, title: "Rent a helmet", state: written, summary: "The customer adds a helmet to a ride." }

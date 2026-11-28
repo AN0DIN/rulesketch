@@ -1,4 +1,4 @@
-// Comments (a single mechanism), table pages, several modules.
+// Comments (a single mechanism), removed table pages, several modules.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { request } from "node:http";
 import { cpSync, mkdtempSync, readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { analyze } from "../src/format/analyze.ts";
 import { apply, prepareWrite } from "../src/format/write.ts";
-import { loadSketch, checkSeeAcrossModules, findModules } from "../src/format/load.ts";
+import { loadSketch, findModules } from "../src/format/load.ts";
 import { awaitsReply, countAwaited, countOpen, statusOf, allComments, type Comment } from "../src/format/schema.ts";
 import { forPage } from "../src/format/diagnostics.ts";
 import { start } from "../server/server.ts";
@@ -15,7 +15,7 @@ const MODULE = `schema: 1
 module: Sample
 sections:
   - { id: A, title: A, state: written }
-  - { id: B, title: Suppliers, state: written, kind: table }
+  - { id: B, title: Suppliers, state: written }
 `;
 const A = `section:
   id: A
@@ -25,7 +25,6 @@ blocks:
   - id: A.1
     type: action
     text: "The cook orders bread."
-    see: [B.bakery]
     to: [ { block: A.2 } ]
     comments:
       - { author: agent, awaits: information, observed: "In the evening, the cook still orders bread.", problem: "Nobody knows if it is intended.", question: "Should bread be ordered after closing?" }
@@ -33,43 +32,37 @@ blocks:
     type: action
     text: "The cook stores it."
 `;
-const B = `table: { id: B, title: Suppliers }
-columns:
-  - { id: name, title: Supplier }
-  - { id: brings, title: "What it brings" }
-rows:
-  - id: B.bakery
-    cells: { name: Bakery, brings: "Bread, twice a day." }
-  - id: B.dairy
-    cells:
-      name: Dairy
-      brings: Milk
+const B = `section: { id: B, title: Suppliers, code: [ { file: b.ts } ] }
+blocks:
+  - id: B.1
+    type: action
+    text: "The bakery brings bread twice a day."
+    to: [ { block: B.2 } ]
+  - id: B.2
+    type: action
+    text: "The dairy brings milk."
+    status: decided
     comments:
       - { author: agent, awaits: choice, resolved: true, observed: "On Sundays, the dairy still delivers milk.", problem: "It is strange.", question: "Is the dairy closed on Sundays?", options: [ { key: A, text: "Yes, on Sundays.", recommended: true }, { key: B, text: "Leave as is." } ], replies: [ { text: "No, never.", author: owner } ] }
 `;
 const files = { "module.yaml": MODULE, "A.yaml": A, "B.yaml": B };
 const codes = (f: Record<string, string>) => analyze(f).diagnostics.map((d) => d.code);
 
-describe("table page", () => {
-  it("reads; the block cites a row", () => {
-    const c = analyze(files);
-    expect(c.tables.B.rows.map((r) => r.id)).toEqual(["B.bakery", "B.dairy"]);
-    expect(c.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+describe("table pages are gone (0.2.0)", () => {
+  it("kind: table is refused with a hint; see is an unknown key", () => {
+    const old = analyze({ ...files, "module.yaml": MODULE.replace("Suppliers, state: written }", "Suppliers, state: written, kind: table }") });
+    expect(old.diagnostics.find((d) => d.code === "SCHEMA")?.message).toMatch(/table pages were removed/);
+    expect(codes({ ...files, "A.yaml": A.replace("    to: [ { block: A.2 } ]", "    see: [B.1]\n    to: [ { block: A.2 } ]") })).toContain("UNKNOWN_KEY");
   });
-  it("undeclared column, empty row, duplicate column, id, see", () => {
-    expect(codes({ ...files, "B.yaml": B.replace("brings: Milk", "brngs: Milk") })).toContain("TABLE_UNKNOWN_COLUMN");
-    expect(codes({ ...files, "B.yaml": B.replace(`{ name: Bakery, brings: "Bread, twice a day." }`, `{ name: "" }`) })).toContain("TABLE_EMPTY_ROW");
-    expect(codes({ ...files, "B.yaml": B.replace("  - { id: brings", "  - { id: name, title: x }\n  - { id: brings") })).toContain("TABLE_DUPLICATE_COLUMN");
-    expect(codes({ ...files, "B.yaml": B.replace("id: B.dairy", "id: A.1") })).toEqual(expect.arrayContaining(["DUPLICATE_ID", "ID_OUTSIDE_SECTION"]));
-    expect(codes({ ...files, "A.yaml": A.replace("see: [B.bakery]", "see: [B.mill]") })).toContain("UNKNOWN_SEE");
-    expect(codes({ ...files, "A.yaml": A.replace("see: [B.bakery]", "see: [kitchen:B.bakery]") })).not.toContain("UNKNOWN_SEE"); // other module: seen by the interface
+  it("a flow section still reads without errors", () => {
+    expect(analyze(files).diagnostics.filter((d) => d.severity === "error")).toEqual([]);
   });
 });
 
 describe("comments", () => {
   it("a single mechanism: all the module's comments, open or resolved", () => {
     const p = allComments(analyze(files));
-    expect(p.map((x) => [x.ref, x.c.resolved, x.c.awaits])).toEqual([["A.1", false, "information"], ["B.dairy", true, "choice"]]);
+    expect(p.map((x) => [x.ref, x.c.resolved, x.c.awaits])).toEqual([["A.1", false, "information"], ["B.2", true, "choice"]]);
     expect(countOpen(p)).toBe(1);
     expect(countAwaited(p)).toBe(1);
     expect(new Set(p.map((x) => x.key)).size).toBe(2);
@@ -94,21 +87,18 @@ describe("comments", () => {
     expect(codes({ ...files, "A.yaml": A.replace(`"Should bread`, `"To decide: should bread`) })).toContain("OPEN_QUESTION_IN_TEXT");
     expect(codes({ ...files, "A.yaml": A.replace("author: agent", "author: robot") })).toContain("SCHEMA");
   });
-  it("writing: free in a section (header written as a block), on a row, on the page, on the map", () => {
+  it("writing: free in a section (header written as a block), on a block, on the map", () => {
     const sec = apply(A, { action: "comment_add", comment: { text: "here", author: "owner", near: "A.2", at: { dx: -40, dy: 10 } } });
     expect(sec).toContain(`  code: [ { file: a.ts } ]\n  comments:\n    - { text: "here", author: owner, at: { dx: -40, dy: 10 }, near: "A.2" }\nblocks:`);
-    const row = prepareWrite(files, "B.yaml", { action: "comment_add", ref: "B.bakery", comment: { text: "and the croissants?", author: "owner" } });
-    expect(analyze({ ...files, "B.yaml": row }).tables.B.rows[0].comments[0].text).toBe("and the croissants?");
-    const page = apply(B, { action: "comment_add", comment: { text: "page", author: "owner" } });
-    expect(page.split("\n")[0]).toBe(`table: { id: B, title: Suppliers, comments: [ { text: "page", author: owner } ] }`);
-    expect(analyze({ ...files, "B.yaml": page }).tables.B.table.comments[0].text).toBe("page");
+    const block = prepareWrite(files, "B.yaml", { action: "comment_add", ref: "B.1", comment: { text: "and the croissants?", author: "owner" } });
+    expect(analyze({ ...files, "B.yaml": block }).sections.B.blocks[0].comments[0].text).toBe("and the croissants?");
     const map = apply(MODULE, { action: "comment_add", comment: { text: "map", author: "owner", on: "A", at: { dx: 3, dy: 4 } } });
     expect(analyze({ ...files, "module.yaml": map }).module.comments[0]).toMatchObject({ text: "map", on: "A" });
   });
-  it("reply to a row's decision; the rest of the file intact", () => {
-    const r = apply(B, { action: "comment_reply", ref: "B.dairy", index: 0, text: "Except on holidays.", author: "owner", date: "2026-11-23" });
+  it("reply to a settled decision; the rest of the file intact", () => {
+    const r = apply(B, { action: "comment_reply", ref: "B.2", index: 0, text: "Except on holidays.", author: "owner", date: "2026-11-23" });
     expect(r.split("\n").slice(0, 10)).toEqual(B.split("\n").slice(0, 10));
-    expect(analyze({ ...files, "B.yaml": r }).tables.B.rows[1].comments[0].replies.map((x) => x.text)).toEqual(["No, never.", "Except on holidays."]);
+    expect(analyze({ ...files, "B.yaml": r }).sections.B.blocks[1].comments[0].replies.map((x) => x.text)).toEqual(["No, never.", "Except on holidays."]);
   });
 });
 
@@ -243,18 +233,9 @@ describe("several modules", () => {
     expect(findModules(EX, { withSamples: true }).modules.map((x) => x.key)).toContain("mini");
     expect(findModules(join(EX, "mini"))).toMatchObject({ several: false, modules: [{ key: "mini" }] });
   });
-  it("\"see\" to another module: checked when the modules are read together", () => {
-    const citing = analyze({ ...files, "A.yaml": A.replace("see: [B.bakery]", "see: [other:B.bakery, other:B.mill, none:B.bakery]") });
-    const other = analyze(files);
-    checkSeeAcrossModules([{ key: "here", c: citing }, { key: "other", c: other }]);
-    expect(citing.diagnostics.filter((d) => d.code === "UNKNOWN_SEE_OTHER_MODULE").map((d) => d.message)).toEqual([
-      "\"see\" cites other:B.mill: no row B.mill in module other",
-      "\"see\" cites none:B.bakery: no module none opened with this one",
-    ]);
-  });
-  it("the mini example: table, see, open comments", () => {
+  it("the mini example: open comments", () => {
     const c = loadSketch(findModules(join(EX, "mini")).modules[0].folder);
-    expect(Object.keys(c.tables)).toEqual(["Z"]);
+    expect(Object.keys(c.sections)).toEqual(["L"]);
     expect(countOpen(allComments(c))).toBe(3);
     expect(countAwaited(allComments(c))).toBe(2); // the simple note (awaits: nothing) does not count
     expect(c.diagnostics.filter((d) => d.severity === "error")).toEqual([]);
@@ -286,7 +267,7 @@ describe("several modules", () => {
     const r = await call("/api/modules");
     const mini = (r.json.modules as { key: string; open: number; sections: { id: string; open: number }[]; comments: unknown[] }[]).find((m) => m.key === "mini")!;
     expect(mini.open).toBe(2);
-    expect(mini.sections).toEqual([expect.objectContaining({ id: "L", open: 1 }), expect.objectContaining({ id: "Z", open: 1 })]);
+    expect(mini.sections).toEqual([expect.objectContaining({ id: "L", open: 2 })]);
     expect(mini.comments).toHaveLength(4);
   });
   it("comment on the map (module.yaml), in the right module; the author is always the owner", async () => {

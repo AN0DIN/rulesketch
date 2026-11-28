@@ -1,12 +1,8 @@
 # Tiny example sketch: used by the drift tests and to try the code-from-sketch skill.
-# Z is a "table" page (kind: table): a list cited by block L.3 (see: [Z.island]).
+# The zone rates are a list the owner decides: they sit in the values of definition L.DZ, next to L.3.
 schema: 1
 module: Delivery
 sample: true # test example: hidden when the examples/ folder is opened
 summary: "What the customer pays to have their basket delivered."
-map:
-  links:
-    - { from: L, to: Z, text: "zone rate" }
 sections:
   - { id: L, title: "Delivery fee", state: written }
-  - { id: Z, title: "Delivery zones", state: written, kind: table, summary: "Rate and special rule of each zone." }

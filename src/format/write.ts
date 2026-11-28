@@ -17,11 +17,11 @@ export interface NewComment {
 }
 
 /**
- * `ref`: block or row that holds the comment; absent: free comment of the section, of the table page,
+ * `ref`: block that holds the comment; absent: free comment of the section,
  * or (in module.yaml) of the map.
  */
 export type Operation =
-  | { action: "text"; ref: string; values: Partial<Record<TextField, string>> }
+  | { action: "text"; ref: string; values: Partial<Record<TextField, string>>; owner?: { date: string } } // owner: edited from the page, so the rule becomes decided and the edit leaves a trace
   | { action: "comment_add"; ref?: string; comment: NewComment }
   | { action: "comment_reply"; ref?: string; index: number; text: string; author: "owner" | "agent"; date: string; resolve?: boolean; option?: string } // resolve: reply then resolve, in one write; option: the decision rewrites the block
   | { action: "comment_resolve"; ref?: string; index: number; resolved: boolean }
@@ -57,9 +57,8 @@ function range(n: unknown): Range {
 function findBlock(src: string, ref: string, flowAllowed = false): YAMLMap {
   const doc = parseDocument(src, { uniqueKeys: true });
   if (doc.errors.length) throw new Refusal("The file is not readable: fix the YAML error first.");
-  // a flow has "blocks", a table has "rows": same handling
-  const blocks = doc.get("blocks", true) ?? doc.get("rows", true);
-  if (!isSeq(blocks)) throw new Refusal("The file has no \"blocks\" or \"rows\" list.");
+  const blocks = doc.get("blocks", true);
+  if (!isSeq(blocks)) throw new Refusal("The file has no \"blocks\" list.");
   const b = blocks.items.find((x) => isMap(x) && pair(x, "id") && (pair(x, "id")!.value as { value?: unknown })?.value === ref);
   if (!b || !isMap(b)) throw new Refusal(`Block or row ${ref} not found in the file.`);
   if (b.flow && !flowAllowed) throw new Refusal(`Block ${ref} is written on one line ({ … }): the tool cannot edit it yet.`);
@@ -90,12 +89,12 @@ export function commentLine(c: Js): string {
   return `{ ${kept.map((k) => `${k}: ${val(k, c[k])}`).join(", ")} }`;
 }
 
-/** The map that holds the list: block / row (ref), otherwise the section / table header, otherwise the root (module.yaml). */
+/** The map that holds the list: block (ref), otherwise the section header, otherwise the root (module.yaml). */
 function holder(src: string, ref?: string): YAMLMap {
   if (ref) return findBlock(src, ref, true);
   const doc = parseDocument(src, { uniqueKeys: true });
   if (doc.errors.length) throw new Refusal("The file is not readable: fix the YAML error first.");
-  const m = doc.get("section", true) ?? doc.get("table", true) ?? doc.contents;
+  const m = doc.get("section", true) ?? doc.contents;
   if (!isMap(m) || !m.items.length) throw new Refusal("Header not found in the file.");
   return m as YAMLMap;
 }
@@ -134,6 +133,7 @@ function readList(m: YAMLMap): Js[] {
 /** Applies the operation to the file text and returns the new text (without writing anything). */
 export function apply(src: string, op: Operation): string {
   if (op.action === "text") {
+    const old = (findBlock(src, op.ref).toJSON() ?? {}) as Js;
     // one field after another, re-reading positions each time
     for (const [field, value] of Object.entries(op.values)) {
       if (!(TEXT_FIELDS as readonly string[]).includes(field)) throw new Refusal(`Field "${field}" cannot be edited.`);
@@ -142,6 +142,13 @@ export function apply(src: string, op: Operation): string {
       const p = pair(b, field);
       if (p?.value) src = replace(src, range(p.value), q(value));
       else if (value !== "") src = insertKey(src, b, `${field}: ${q(value)}`);
+    }
+    if (op.owner) {
+      // the owner rewrote the rule: it is decided, and a resolved comment keeps what it said before (history, and for the agent to align the rest)
+      const before = Object.keys(op.values).map((f) => `${f}: ${String(old[f] ?? "") || "empty"}`).join("; ");
+      src = setKey(src, findBlock(src, op.ref), "status", "status: decided");
+      const m = findBlock(src, op.ref);
+      src = writeList(src, m, [...readList(m), { text: `Rewrote the rule. Before, ${before}`, author: "owner", date: op.owner.date, resolved: true }]);
     }
     return src;
   }
@@ -197,7 +204,7 @@ export function apply(src: string, op: Operation): string {
 
 /**
  * A decision rewrites the rule: the chosen option replaces the block text with its `rule` (if it has one;
- * "leave as is" keeps the text) and the block gets "status: decided". On a table row: reply only.
+ * "leave as is" keeps the text) and the block gets "status: decided".
  */
 function applyDecision(src: string, ref: string | undefined, option: Js | undefined, key: string): string {
   if (!option) throw new Refusal(`Option ${key} not found in this comment.`);
@@ -205,7 +212,7 @@ function applyDecision(src: string, ref: string | undefined, option: Js | undefi
   try {
     findBlock(src, ref);
   } catch {
-    return src; // table row or free comment: nothing to rewrite
+    return src; // free comment: nothing to rewrite
   }
   if (typeof option.rule === "string") src = apply(src, { action: "text", ref, values: { text: option.rule } });
   return setKey(src, findBlock(src, ref), "status", "status: decided");

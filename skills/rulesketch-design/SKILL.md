@@ -20,8 +20,8 @@ The sketch is the shared drawing of a system being designed, like a Figma file f
 
 1. **Gather** from the conversation (and files the owner pointed to): the moments that start something (`when`), the yes/no questions in order, what happens (`action`), what stops and what the user then reads (`stop` + `shown`), hand-offs to another part (`next`), and the words that need a definition.
 2. **Separate** what the owner said from what you would add. What they said becomes blocks with `status: decided` only if they stated it clearly; everything you fill in yourself is `provisional`. Each real open point becomes an agent comment (`awaits: choice` with options, or `information`), never "to be decided" in the text.
-3. **Cut into sections**: one section per moment or actor that can be read alone (20 flow blocks at most). Lists (items, settings) become a `kind: table` page.
+3. **Cut into sections**: one section per moment or actor that can be read alone (20 flow blocks at most). A list the owner decides (prices, pairs) goes into a definition's `values`; other lists stay out.
 4. **Write** `<project>/rulesketch/module.yaml` (module, one-sentence `summary` per section, `map.links` between sections, a short `memo` of key numbers) and one `<id>.yaml` per section, following the writing guide. New topic: a new `<project>` folder; never reuse ids from another sketch.
-5. `pnpm --dir <rs> check <project>` until zero diagnostics (warnings included, except `SECTION_WITHOUT_CODE` while there is no code).
+5. **Hunt** (writing guide, "Before you hand over": seven checks; each hit becomes an agent comment on its block), then `pnpm --dir <rs> check <project>` until zero diagnostics (warnings included, except `SECTION_WITHOUT_CODE` while there is no code).
 6. **Show it**: start `pnpm --dir <rs> dev <project>` in the background and give the owner the address `http://127.0.0.1:5178/#/`.
-7. **Reply** briefly: what the sketch covers, the questions waiting for the owner (id + question), "Assumed, to confirm" (what you filled in), "Left out".
+7. **Reply** briefly: what the sketch covers, the questions waiting for the owner (id + question), "Assumed, to confirm" (what you filled in), "Left out", and the "Hunted" line.

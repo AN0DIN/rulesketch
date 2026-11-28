@@ -32,7 +32,7 @@ export function moduleSummary(m: OpenModule) {
   const perSection = (id: string) => countAwaited(points.filter((p) => p.section === id || (p.section === "" && p.c.on === id)));
   return {
     key: m.key, module: c.module.module, summary: c.module.summary,
-    sections: c.module.sections.map((s) => ({ id: s.id, title: s.title, kind: s.kind, open: perSection(s.id) })),
+    sections: c.module.sections.map((s) => ({ id: s.id, title: s.title, open: perSection(s.id) })),
     open: countAwaited(points),
     comments: points as PlacedComment[],
     // to reply or resolve from the list, without opening the module

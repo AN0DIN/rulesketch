@@ -32,7 +32,6 @@ blocks:
     type: action
     text: "Zone fee, plus the weight surcharge. On the island, if the free delivery threshold is reached: full rate, no discount, and the message adds, after the amount, the note in parentheses: never free on the island. Below the threshold, usual message."
     shown: "Delivery: €(fee)"
-    see: [Z.island]
     code:
       - { file: "code/delivery.ts", symbol: ZONE_RATE, lines: "16", fingerprint: b1ef5c21 }
     comments:
@@ -57,4 +56,22 @@ blocks:
     type: definition
     defines: L.3
     term: "Weight surcharge"
-    text: "above 10 kg, €2 per started 5 kg step. Zone rate: city €4, countryside €7, island €15."
+    text: "above 10 kg, €2 per started 5 kg step."
+  - id: L.DZ
+    type: definition
+    defines: L.3
+    term: "Zone rate"
+    text: "base fee of each delivery zone."
+    values:
+      - { name: "City", value: "€4", effect: "free above the threshold" }
+      - { name: "Countryside", value: "€7", effect: "free above the threshold" }
+      - { name: "Island", value: "€15", effect: "never free; basket limited to 30 kg" }
+    comments:
+      - author: agent
+        awaits: choice
+        observed: "A customer orders every week for the island. She pays the island delivery at full rate, like a new customer."
+        problem: "She complains about paying more than mainland customers, with no gesture at all."
+        question: "Should loyal customers get a reduced rate on the island?"
+        options:
+          - { key: A, text: "Yes, half price after ten orders.", recommended: true }
+          - { key: B, text: "Leave as is." }

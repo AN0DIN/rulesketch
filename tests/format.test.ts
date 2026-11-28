@@ -29,10 +29,9 @@ describe("frozen copy of the kitchen example (tests/fixtures/kitchen-frozen)", (
   const c = loadSketch(findSketchFolder(join(root, "tests/fixtures/kitchen-frozen")));
   it("is valid: no diagnostic shown to the owner (\"agent\" warnings may come from checks added since)", () => expect(forPage(c.diagnostics)).toEqual([]));
   it("every section declared written is read; C, R, G are among them", () => {
-    const written = c.module.sections.filter((s) => s.state === "written" && s.kind === "flow").map((s) => s.id);
+    const written = c.module.sections.filter((s) => s.state === "written").map((s) => s.id);
     expect(Object.keys(c.sections).sort()).toEqual([...written].sort());
     expect(written).toEqual(expect.arrayContaining(["C", "R", "G"]));
-    expect(Object.keys(c.tables)).toEqual(["K"]);
   });
   it("a planned section, without a file, is not read and causes no error", () => {
     const r = analyze({ "module.yaml": MODULE, "A.yaml": `section: { id: A, title: A, code: [{ file: a.cs }] }\nblocks:\n  - { id: A.1, type: action, text: x }\n` });

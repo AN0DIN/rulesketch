@@ -52,12 +52,10 @@ export const MARGIN = 6; // safety: measuring is a little stricter than renderin
  * Values table of a definition (11.5 px font, value in bold).
  * Columns sized on their content: never narrower than their longest word
  * (no break inside a word); if the note is too narrow for that, it widens.
- * Beyond TABLE_THRESHOLD rows, the note shows only the first ROWS_SHOWN (the panel shows everything).
+ * Every row is shown: a list too long for a note does not belong in the sketch.
  */
 export const SMALL_LINE = 15;
 export const CELL_PAD = 8; // 4 px right margin in each cell + measuring safety
-export const TABLE_THRESHOLD = 4;
-export const ROWS_SHOWN = 3;
 const MAX_ZONE = 470; // beyond this, an oversized word may still be broken
 export interface ValueRow { name: string; value: string; effect?: string }
 const cells = (v: ValueRow, withEffect: boolean) => [v.name, v.value, ...(withEffect ? [v.effect ?? ""] : [])];
@@ -65,8 +63,7 @@ const small = (m: Measurer): Measurer => (t, b) => m(t, b) * 0.9;
 
 /** Rows shown in a note and number of hidden rows. */
 export function shownRows<T>(values: T[]): { shown: T[]; hidden: number } {
-  if (values.length <= TABLE_THRESHOLD) return { shown: values, hidden: 0 };
-  return { shown: values.slice(0, ROWS_SHOWN), hidden: values.length - ROWS_SHOWN };
+  return { shown: values, hidden: 0 };
 }
 
 /** Width (px) of each column for a given zone, and the minimum zone needed. */

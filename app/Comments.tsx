@@ -11,7 +11,7 @@ export const AUTHOR_NAMES = { owner: "Owner", agent: "Agent" } as const;
 /** Label for where a comment is, for lists: "K1.3", "arrow K1.3 → K1.4", "free, near K1.3". */
 export function placeOf(p: PlacedComment): string {
   if (p.kind === "map") return p.c.on ? `map · section ${p.c.on}` : `map · free, near ${p.c.near}`;
-  if (!p.ref) return p.kind === "table" ? `${p.section} · whole page` : `${p.section} · free, near ${p.c.near}`;
+  if (!p.ref) return `${p.section} · free, near ${p.c.near}`;
   return p.c.arrow ? `arrow ${p.ref} → ${p.c.arrow}` : p.ref;
 }
 

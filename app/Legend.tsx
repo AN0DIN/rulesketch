@@ -3,6 +3,7 @@ import { Shape } from "./Shape.tsx";
 import { TYPES } from "./types.ts";
 import { readRoute } from "./route.ts";
 import { STATUS_LABELS } from "../src/format/schema.ts";
+import { LOOKS, PENDING_LABEL } from "./Nodes.tsx";
 
 export function Legend() {
   const [open, setOpen] = useState(() => readRoute().params.has("legend"));
@@ -19,11 +20,13 @@ export function Legend() {
               <span>{t.help}</span>
             </div>
           ))}
-          <div className="legend-title">State of a rule (top left of the block)</div>
-          {(Object.keys(STATUS_LABELS) as (keyof typeof STATUS_LABELS)[]).map((s) => (
+          <div className="legend-title">State of a rule (its outline)</div>
+          {([["in_code", "Plain: already in the product"], ["provisional", STATUS_LABELS.provisional.long], ["decided", "Green with ✓: decided by you, not in the product yet"], ["pending", PENDING_LABEL]] as const).map(([s, label]) => (
             <div key={s} className="legend-row">
-              <span className={`block-status status-${s} legend-status`}>{STATUS_LABELS[s].short}</span>
-              <span>{STATUS_LABELS[s].long}</span>
+              <span className="legend-icon">
+                <Shape type="action" w={34} h={20} strokeColor={LOOKS[s].stroke} dash={LOOKS[s].dash} thickness={LOOKS[s].thickness} />
+              </span>
+              <span>{label}</span>
             </div>
           ))}
         </div>

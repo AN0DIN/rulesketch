@@ -9,7 +9,6 @@ sections:
   - { id: A, title: "Sides", state: written, summary: "Griddle and fryer: sides and eggs, three dishes at a time." }
   - { id: S, title: "Desserts", state: written, summary: "Crème caramel and fruit salad, served after the main course." }
   - { id: P, title: "Pass and service", state: written, summary: "The chef checks, the waiter takes the table's dishes out." }
-  - { id: K, title: "Menu", state: written, kind: table, summary: "Each dish, its station, its ingredients and its replacement." }
 memo:
   - { name: "Service", value: "12:00 – 14:30" }
   - { name: "Grill", value: "4 dishes at a time" }
@@ -24,4 +23,3 @@ map:
     - { from: G, to: P, text: "ready" }
     - { from: A, to: P, text: "ready" }
     - { from: S, to: P, text: "ready" }
-    - { from: R, to: K }

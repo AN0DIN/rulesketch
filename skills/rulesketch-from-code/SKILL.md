@@ -23,9 +23,9 @@ In these cases, tell the owner and create nothing.
 2. **Draft**: entry condition (`when` + `pace`), yes/no questions in code order, actions, stops read by the user, hand-offs to another section (`next`); the non-obvious words. Then **tighten**: several blocks saying one thing become one; a list of cases goes into a `definition` with `values`.
 3. **Write** `rulesketch/<section>.yaml` following the writing guide, with `status: in_code` on the section. When refreshing, keep every existing id for the same idea; a retired id is never reused. A point the code does not settle (two readings, dubious behaviour): an agent comment, never "to be decided" in the text.
 4. **`code` links**: `{ file, symbol, lines }`; the symbol is authoritative (`Class.Name` if the name exists twice). One section link for the main function; a block link only when a precise value lives elsewhere.
-5. `pnpm --dir <rs> check <project>` until **zero diagnostics on your section**, warnings included.
+5. **Hunt** (writing guide, "Before you hand over": seven checks; each hit becomes an agent comment on its block), then `pnpm --dir <rs> check <project>` until **zero diagnostics on your section**, warnings included.
 6. `pnpm --dir <rs> drift <project> [--root <code>] --section <section> --update`: every link `up_to_date`.
-7. **Reply**, in short sentences: path and address `#/<section>`; "**Inferred, to confirm**"; "**Left out**"; "**Notes for the developer**": every exact number, coefficient, edge case or code name kept out of the sketch, with its id and `file:symbol`.
+7. **Reply**, in short sentences: path and address `#/<section>`; "**Inferred, to confirm**"; "**Left out**"; "**Notes for the developer**": every exact number, coefficient, edge case or code name kept out of the sketch, with its id and `file:symbol`; the "Hunted" line.
 
 ## Rules
 

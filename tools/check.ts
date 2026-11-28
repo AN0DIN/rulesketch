@@ -2,7 +2,7 @@
 // Usage: pnpm check <folder> [--json]
 // Exit: 0 = valid (warnings possible) · 1 = errors in the sketch · 2 = wrong usage.
 import { relative, resolve } from "node:path";
-import { loadSketch, checkSeeAcrossModules, findModules, type OpenModule } from "../src/format/load.ts";
+import { loadSketch, findModules, type OpenModule } from "../src/format/load.ts";
 import { countOpen, allComments } from "../src/format/schema.ts";
 import { countErrors, position, nextStep } from "../src/format/diagnostics.ts";
 
@@ -31,19 +31,17 @@ const shortName = positional[0];
 let total = 0;
 const reports = [];
 const loaded = modules.map((m) => ({ ...m, c: loadSketch(m.folder) }));
-if (loaded.length > 1) checkSeeAcrossModules(loaded); // alone, a module does not see the others
 for (const { folder, c } of loaded) {
   const d = c.diagnostics;
   total += countErrors(d);
   const nbBlocks = Object.values(c.sections).reduce((n, s) => n + s.blocks.length, 0);
-  const nbRows = Object.values(c.tables).reduce((n, t) => n + t.rows.length, 0);
   const points = allComments(c);
   if (json) {
     reports.push({ valid: countErrors(d) === 0, folder, errors: countErrors(d), warnings: d.length - countErrors(d), open_comments: countOpen(points), diagnostics: d, next: nextStep(d, shortName) });
     continue;
   }
-  const read = Object.keys(c.sections).length + Object.keys(c.tables).length;
-  console.log(`${relative(base, folder) || folder}: ${read} section(s) read, ${nbBlocks} blocks${nbRows ? `, ${nbRows} table rows` : ""}${points.length ? `, ${countOpen(points)} open comment(s) out of ${points.length}` : ""}.`);
+  const read = Object.keys(c.sections).length;
+  console.log(`${relative(base, folder) || folder}: ${read} section(s) read, ${nbBlocks} blocks${points.length ? `, ${countOpen(points)} open comment(s) out of ${points.length}` : ""}.`);
   for (const x of d) {
     console.log(`${x.severity === "error" ? "✗" : "!"} ${position(x)} [${x.code}] ${x.message}`);
     console.log(`    → ${x.hint}`);

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Direct address for each screen.
- * One module: #/ (map), #/K1 (section or table), #/K1/K1.5 (block or row).
+ * One module: #/ (map), #/K1 (section), #/K1/K1.5 (block).
  * Several modules: the same addresses preceded by the module key: #/kitchen/K1/K1.5 (#/: first module).
  * Options: ?comment=<comment key> (open thread), ?layout=elk, ?all, ?errors, ?legend.
  */
@@ -38,14 +38,6 @@ export function go(section?: string, block?: string, comment?: string) {
 /** To a screen of a given module (several modules) or of the open module. */
 export function goIn(module: string | undefined, section?: string, block?: string, comment?: string) {
   setHash([several ? module : undefined, section, block], comment);
-}
-/** Follows a "see": `K.omelette` (row of the open module, page given by `section`) or `pantry:P.eggs`
- * (other module; the page is the id prefix, rule of the ID_OUTSIDE_SECTION check). */
-export function goSee(v: string, section?: string) {
-  const i = v.indexOf(":");
-  if (i < 0) return section && go(section, v);
-  const ref = v.slice(i + 1);
-  goIn(v.slice(0, i), ref.split(".")[0], ref);
 }
 /** Address (for an href link) of a screen of the open module. */
 export function address(section?: string, block?: string) {

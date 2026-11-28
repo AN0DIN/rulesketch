@@ -34,8 +34,8 @@ The mechanical part is one command: it finds each symbol, refreshes its lines, c
    - `lines_only`: propose a `symbol`; a line number does not survive edits.
 4. Look for **code without a block** (the command cannot see it): in each linked symbol, a condition or a text shown to the user that the sketch does not mention. Add it as a `provisional` block with an `awaits: opinion` comment only if the owner would want to decide it; otherwise list it.
 5. Set `sync` on each section: `up_to_date`, `code_ahead` or `sketch_ahead` (open owner decisions not yet coded), with `checked_on` (today).
-6. `pnpm --dir <rs> check <project>` until green.
-7. **Reply**: one table per section (finding, id, `file:line`, what you did); then what waits for the owner.
+6. **Hunt** (writing guide, "Before you hand over": seven checks; each hit becomes an agent comment on its block), then `pnpm --dir <rs> check <project>` until green. A product that contradicts the sketch (a number, a text) is a question for the owner, not a silent fix of either side.
+7. **Reply**: one table per section (finding, id, `file:line`, what you did); then what waits for the owner, and the "Hunted" line.
 
 ## Rules
 

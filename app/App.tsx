@@ -3,13 +3,10 @@ import { ReactFlowProvider } from "@xyflow/react";
 import type { LoadedSketch } from "../src/format/schema.ts";
 import { go, goIn, setSeveralMode, useRoute } from "./route.ts";
 import { Sidebar, SIDEBAR_WIDTH, type ModuleSummary } from "./Sidebar.tsx";
-import { TableView } from "./TableView.tsx";
 import { MapView } from "./MapView.tsx";
 import { SectionView } from "./SectionView.tsx";
 import { Legend } from "./Legend.tsx";
-import { shortLink } from "./Panel.tsx";
 import { DiagnosticList } from "./Diagnostics.tsx";
-import { countErrors, forPage } from "../src/format/diagnostics.ts";
 import { WriteContext, type WriteState } from "./writing.ts";
 import { applyReuses } from "../src/format/reuses.ts";
 
@@ -113,8 +110,9 @@ export function App() {
         </div>
       </>
     );
-  const visible = forPage(d.diagnostics); // "agent" warnings (code, writing) stay in pnpm check
-  const errors = countErrors(visible), warnings = visible.length - errors;
+  // Only errors reach the owner (the sketch cannot be read as written); warnings are the agent's job, in pnpm check.
+  const visible = d.diagnostics.filter((x) => x.severity === "error");
+  const errors = visible.length;
   if (!d.module.sections.length)
     return (
       <div className="unreadable">
@@ -126,8 +124,6 @@ export function App() {
     );
   const entry = route.section ? d.module.sections.find((s) => s.id === route.section) : undefined;
   const sec = route.section ? d.sections[route.section] : undefined;
-  const tab = route.section ? d.tables?.[route.section] : undefined;
-  const link = sec?.section.code[0] ?? tab?.table.code[0];
 
   return (
     <WriteContext.Provider value={writeState}>
@@ -141,7 +137,7 @@ export function App() {
             <>
               <span className="sep">›</span>
               <span className="cur">
-                {route.section} · {sec?.section.title ?? tab?.table.title ?? entry?.title ?? "unknown section"}
+                {route.section} · {sec?.section.title ?? entry?.title ?? "unknown section"}
               </span>
             </>
           )}
@@ -161,14 +157,11 @@ export function App() {
             ))}
           </div>
         )}
-        {link && <span className="header-code">{shortLink(link)}</span>}
       </header>
       {visible.length > 0 && (
-        <div className={`errors${errors ? "" : " warnings-only"}`}>
+        <div className="errors">
           <button onClick={() => setShowErrors(!showErrors)}>
-            {errors > 0 && `${errors} error${errors > 1 ? "s" : ""}`}
-            {errors > 0 && warnings > 0 && ", "}
-            {warnings > 0 && `${warnings} warning${warnings > 1 ? "s" : ""}`} in the sketch {showErrors ? "▴" : "▾"}
+            {`${errors} error${errors > 1 ? "s" : ""}`} in the sketch {showErrors ? "▴" : "▾"}
           </button>
           {showErrors && (
             <>
@@ -182,8 +175,6 @@ export function App() {
         <ReactFlowProvider key={`${key}/${route.section ?? "map"}`}>
           {!route.section ? (
             <MapView c={d} route={route} mode={commentMode} hideResolved={hideResolved} />
-          ) : tab ? (
-            <TableView tab={tab} c={d} route={route} mode={commentMode} hideResolved={hideResolved} />
           ) : sec ? (
             <SectionView sec={sec} c={d} route={route} commentMode={commentMode} hideResolved={hideResolved} />
           ) : (

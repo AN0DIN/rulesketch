@@ -3,7 +3,7 @@ import { analyze } from "../src/format/analyze.ts";
 import { countWords, technicalName, nearlyIdentical } from "../src/format/convention.ts";
 import { applyReuses, type DisplayedBlock } from "../src/format/reuses.ts";
 import { Module } from "../src/format/schema.ts";
-import { tableColumns, SMALL_LINE, ROWS_SHOWN, shownRows, approxMeasurer, TABLE_THRESHOLD, blockSize } from "../src/layout/measure.ts";
+import { tableColumns, shownRows, approxMeasurer, blockSize } from "../src/layout/measure.ts";
 
 const MODULE = `schema: 1
 module: Sample
@@ -101,9 +101,8 @@ describe("values table in a note", () => {
     const t = blockSize(m, "definition", "short.", "P2.D6", "Tastes", "", v);
     expect(t.zone).toBeGreaterThanOrEqual(cols.reduce((a, b) => a + b, 0));
   });
-  it("beyond the threshold, the note only shows the first rows", () => {
-    expect(shownRows(long(TABLE_THRESHOLD)).hidden).toBe(0);
-    expect(shownRows(long(7))).toMatchObject({ hidden: 7 - ROWS_SHOWN });
-    expect(blockSize(m, "definition", "x.", "A.D1", "M", "", long(7)).h).toBeLessThan(blockSize(m, "definition", "x.", "A.D1", "M", "", long(TABLE_THRESHOLD)).h + SMALL_LINE * 3);
+  it("the note shows every row (the side panel is gone)", () => {
+    expect(shownRows(long(7))).toMatchObject({ hidden: 0 });
   });
+
 });

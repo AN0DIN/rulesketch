@@ -10,7 +10,7 @@ export const SIDEBAR_WIDTH = 264;
 
 export interface ModuleSummary {
   key: string; module: string; summary?: string; open: number;
-  sections: { id: string; title: string; kind: "flow" | "table"; open: number }[];
+  sections: { id: string; title: string; open: number }[];
   comments: PlacedComment[];
   versions: Record<string, string>; write: { allowed: boolean; reason?: string }; files: Record<string, string>;
 }
@@ -20,10 +20,9 @@ export function stateOf(m: ModuleSummary, several: boolean, reload: () => Promis
   return { versions: m.versions, module: several ? m.key : undefined, allowed: m.write.allowed, reason: m.write.reason, fileOf: (s) => (s === "" ? "module.yaml" : m.files[s] ?? `${s}.yaml`), reload };
 }
 
-/** Where to go to see a comment: the section (or the table row), thread open. */
+/** Where to go to see a comment: its section, thread open. */
 export function goToComment(m: ModuleSummary, p: PlacedComment, several: boolean) {
-  const toRow = p.kind === "table" && p.ref;
-  goIn(several ? m.key : undefined, p.section || undefined, toRow ? p.ref : undefined, p.key);
+  goIn(several ? m.key : undefined, p.section || undefined, undefined, p.key);
 }
 
 function Count({ n }: { n: number }) {
@@ -125,7 +124,7 @@ export function Sidebar({ modules, several, moduleKey, route, reload }: { module
                   {m.sections.map((s) => (
                     <li key={s.id}>
                       <a className={current && route.section === s.id ? "active" : ""} href="#" onClick={(ev) => (ev.preventDefault(), to(s.id))}>
-                        <span className="bm-id">{s.kind === "table" ? "▤" : ""}{s.id}</span>
+                        <span className="bm-id">{s.id}</span>
                         <span className="bm-title">{s.title}</span>
                         <Count n={s.open} />
                       </a>

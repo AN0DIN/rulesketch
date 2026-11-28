@@ -2,7 +2,7 @@
 // Pure module (no disk access, no React): used by the command, the server and the tests.
 import { LineCounter, isMap, isPair, isScalar, parseDocument, type Document } from "yaml";
 import type { z } from "zod";
-import { Layout, Module, Section, Table, type LoadedSketch } from "./schema.ts";
+import { Layout, Module, Section, type LoadedSketch } from "./schema.ts";
 import { diag, type Diagnostic } from "./diagnostics.ts";
 import { checkConvention, type Locate } from "./convention.ts";
 
@@ -43,7 +43,7 @@ function locate(parsed: Parsed | undefined, path: Path, key?: string): { line?: 
 }
 
 function refOf(data: unknown, path: Path): string | undefined {
-  if ((path[0] !== "blocks" && path[0] !== "rows") || typeof path[1] !== "number") return undefined;
+  if (path[0] !== "blocks" || typeof path[1] !== "number") return undefined;
   const b = (data as Record<string, { id?: unknown }[] | undefined>)?.[path[0]]?.[path[1]];
   return typeof b?.id === "string" ? b.id : undefined;
 }
@@ -68,7 +68,7 @@ export type SketchFiles = Record<string, string>; // name (without folder) -> co
 
 export function analyze(files: SketchFiles): LoadedSketch {
   const diagnostics: Diagnostic[] = [];
-  const empty: LoadedSketch = { module: { schema: 1, module: "?", sections: [], memo: [], comments: [], map: { links: [] } }, sections: {}, tables: {}, layouts: {}, diagnostics };
+  const empty: LoadedSketch = { module: { schema: 1, module: "?", sections: [], memo: [], comments: [], map: { links: [] } }, sections: {}, layouts: {}, diagnostics };
   if (files["module.yaml"] === undefined) {
     diagnostics.push(diag("FILE_MISSING", "module.yaml", "module.yaml missing from the sketch folder"));
     return empty;
@@ -82,7 +82,6 @@ export function analyze(files: SketchFiles): LoadedSketch {
   }
   const parsed: Record<string, Parsed> = { "module.yaml": parsedModule };
   const sections: Record<string, Section> = {};
-  const tables: LoadedSketch["tables"] = {};
   const layouts: LoadedSketch["layouts"] = {};
   const declared = new Set<string>(["module.yaml"]);
 
@@ -101,14 +100,6 @@ export function analyze(files: SketchFiles): LoadedSketch {
     const p = readYaml(name, src, diagnostics);
     if (!p) return;
     parsed[name] = p;
-    if (s.kind === "table") {
-      const t = Table.safeParse(p.data);
-      if (!t.success) return fromZod(name, t.error, p, diagnostics);
-      if (t.data.table.id !== s.id)
-        diagnostics.push(diag("SECTION_ID_MISMATCH", name, `table.id is "${t.data.table.id}", module.yaml expects "${s.id}"`, locate(p, ["table", "id"])));
-      tables[s.id] = t.data;
-      return;
-    }
     const r = Section.safeParse(p.data);
     if (!r.success) return fromZod(name, r.error, p, diagnostics);
     if (r.data.section.id !== s.id)
@@ -124,10 +115,6 @@ export function analyze(files: SketchFiles): LoadedSketch {
     if (!d) continue;
     const key = d[1];
     if (key !== "map" && !sections[key]) {
-      if (tables[key]) {
-        diagnostics.push(diag("FILE_NOT_DECLARED", name, `layout of a table (${key}): a table has no layout`));
-        continue;
-      }
       diagnostics.push(diag("FILE_NOT_DECLARED", name, sectionIds.has(key) ? `layout of a section that was not read (${key})` : `no section "${key}" in module.yaml`));
       continue;
     }
@@ -149,6 +136,6 @@ export function analyze(files: SketchFiles): LoadedSketch {
   }
 
   const loc: Locate = (file, path, key) => locate(parsed[file], path, key);
-  diagnostics.push(...checkConvention({ module: m.data, sections, tables }, loc));
-  return { module: m.data, sections, tables, layouts, diagnostics };
+  diagnostics.push(...checkConvention({ module: m.data, sections }, loc));
+  return { module: m.data, sections, layouts, diagnostics };
 }

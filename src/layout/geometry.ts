@@ -24,7 +24,7 @@ export function blockText(b: Block, sectionTitle: (id: string) => string | undef
 }
 
 export function sectionSizes(sec: Section, m: Measurer, sectionTitle: (id: string) => string | undefined) {
-  return new Map(sec.blocks.map((b) => [b.id, blockSize(m, b.type, blockText(b, sectionTitle), b.id, b.term, b.type === "when" ? b.trigger : definitionOrigin(b, sectionTitle), b.type === "definition" ? b.values : [])]));
+  return new Map(sec.blocks.map((b) => [b.id, blockSize(m, b.type, blockText(b, sectionTitle), b.id, b.term, definitionOrigin(b, sectionTitle) || undefined, b.type === "definition" ? b.values : [])]));
 }
 
 export function sectionEdges(sec: Section): LayoutEdge[] {

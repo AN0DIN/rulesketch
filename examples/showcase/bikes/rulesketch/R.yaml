@@ -33,7 +33,6 @@ blocks:
     type: question
     text: "Which kind of bike did they scan?"
     to: [ { block: R.3a, answer: "electric" }, { block: R.4, answer: "classic" } ]
-    see: [F.city, F.ebike]
   - id: R.3a
     type: question
     text: "Is the battery charged enough for a ride?"
@@ -83,3 +82,22 @@ blocks:
     values:
       - { name: "Classic bike", value: "€150", effect: "a hold on the card" }
       - { name: "Electric bike", value: "€300", effect: "a larger hold" }
+  - id: R.D3
+    type: definition
+    defines: R.3
+    term: "Kind of bike"
+    text: "the two bikes of the station, and what the customer pays."
+    values:
+      - { name: "City bike", value: "€1 per 30 min", effect: "no motor" }
+      - { name: "Electric bike", value: "€3 per 30 min", effect: "motor help for 60 km" }
+    comments:
+      - { text: "We'll add cargo bikes in spring.", author: owner, date: "2026-11-28", at: { dx: 250, dy: 10 } }
+      - author: agent
+        awaits: choice
+        date: "2026-11-28"
+        observed: "An electric ride costs three times a classic one, even on flat ground."
+        problem: "Customers take city bikes and leave electric ones unused."
+        question: "Should the electric price drop to €2?"
+        options:
+          - { key: A, text: "Yes, €2 per 30 minutes.", recommended: true }
+          - { key: B, text: "Leave as is: €3." }

@@ -4,13 +4,28 @@ import type { LoadedSketch, Section } from "../src/format/schema.ts";
 import { drawSection, type LayoutMode, type DrawnSection } from "./build.ts";
 import { nodeTypes } from "./Nodes.tsx";
 import { edgeTypes } from "./Arrow.tsx";
-import { Panel, PANEL_WIDTH } from "./Panel.tsx";
+import { Popover } from "./Popover.tsx";
 import { go, type Route } from "./route.ts";
 import { CommentLayer, type Draft } from "./Comments.tsx";
 import { placePins, nearest } from "./placement.ts";
 import { allComments } from "../src/format/schema.ts";
 import { write, useWrite } from "./writing.ts";
 import { bounds, useSize, fullView } from "./framing.ts";
+
+/** Name of what an id points to: a section's title, or for a block of another section "Title: “shown”" (or its first words). */
+export function targetLabel(c: LoadedSketch, x: string): string | undefined {
+  const title = c.module.sections.find((s) => s.id === x)?.title;
+  if (title) return title;
+  for (const [sid, s] of Object.entries(c.sections)) {
+    const b = s.blocks.find((y) => y.id === x);
+    if (!b) continue;
+    const words = b.text.split(/\s+/);
+    const what = b.shown ? `“${b.shown}”` : words.length > 7 ? `${words.slice(0, 7).join(" ")}…` : b.text;
+    const t = c.module.sections.find((y) => y.id === sid)?.title;
+    return t ? `${t}: ${what}` : what;
+  }
+  return undefined;
+}
 
 export function SectionView({ sec, c, route, commentMode: mode, hideResolved }: { sec: Section; c: LoadedSketch; route: Route; commentMode: boolean; hideResolved: boolean }) {
   const e = useWrite();
@@ -26,7 +41,8 @@ export function SectionView({ sec, c, route, commentMode: mode, hideResolved }: 
 
   useEffect(() => {
     let cancelled = false;
-    drawSection(sec, c.layouts[id], layout, route.block, (x) => c.module.sections.find((s) => s.id === x)?.title, (v) => Object.keys(c.tables ?? {}).find((t) => c.tables[t].rows.some((l) => l.id === v)), c.module.status).then((d) => !cancelled && setDrawing(d));
+    const pending = new Set(c.diagnostics.filter((x) => x.code === "DECISION_NOT_APPLIED" && x.ref).map((x) => x.ref!));
+    drawSection(sec, c.layouts[id], layout, route.block, (x) => targetLabel(c, x), c.module.status, pending).then((d) => !cancelled && setDrawing(d));
     return () => {
       cancelled = true;
     };
@@ -39,7 +55,7 @@ export function SectionView({ sec, c, route, commentMode: mode, hideResolved }: 
   const frameOpening = (W: number, H: number) => {
     if (!drawing) return;
     const { minX, minY, maxX, maxY } = bounds(drawing.nodes);
-    const visibleW = W - (route.block ? PANEL_WIDTH : 0);
+    const visibleW = W;
     if (showAll) return rf.setViewport(fullView({ minX, minY, maxX, maxY }, visibleW, H, { margin: 30 }));
     const z = Math.max(0.62, Math.min(1, (visibleW - 60) / (maxX - minX)));
     let y = 30 - minY * z;
@@ -59,7 +75,7 @@ export function SectionView({ sec, c, route, commentMode: mode, hideResolved }: 
   useEffect(() => {
     if (!drawing || !box.current || !route.block || first.current) return;
     const W = box.current.clientWidth, H = box.current.clientHeight;
-    const visibleW = W - PANEL_WIDTH;
+    const visibleW = W;
     const n = drawing.nodes.find((x) => x.id === route.block);
     if (!n) return;
     const v = rf.getViewport(), z = v.zoom;
@@ -85,6 +101,18 @@ export function SectionView({ sec, c, route, commentMode: mode, hideResolved }: 
     if (anchor) body.at = { dx: pos.x - anchor.x, dy: pos.y - anchor.y };
     setDraft({ x: pos.x, y: pos.y, place, send: async (text) => {
       const r = await write(e, id, { ...body, text });
+      if (r.ok) setDraft(null);
+      return r;
+    } });
+  };
+
+  const node = block && drawing?.nodes.find((n) => n.id === block.id);
+  /** "Comment" in the block's window: a draft pinned at the block's top right corner. */
+  const commentOn = (n: NonNullable<typeof node>) => {
+    if (!e) return;
+    const w = n.width ?? 0;
+    setDraft({ x: n.position.x + w, y: n.position.y, place: n.id, send: async (text) => {
+      const r = await write(e, id, { action: "comment_add", ref: n.id, at: { dx: w, dy: 0 }, text });
       if (r.ok) setDraft(null);
       return r;
     } });
@@ -127,11 +155,13 @@ export function SectionView({ sec, c, route, commentMode: mode, hideResolved }: 
           forceColorMode="light"
         >
           <Background gap={22} color="#dcdcd8" />
-          <Controls position="bottom-right" showInteractive={false} style={{ marginRight: route.block ? PANEL_WIDTH + 12 : undefined }} />
+          <Controls position="bottom-right" showInteractive={false} />
         </ReactFlow>
       )}
       {drawing && <CommentLayer pins={pins} open={route.params.get("comment") ?? undefined} e={e} draft={draft} cancelDraft={() => setDraft(null)} hideResolved={hideResolved} />}
-      {block && <Panel key={block.id} block={block} sec={sec} c={c} close={() => go(id)} />}
+      {block && node && !draft && !route.params.get("comment") && (
+        <Popover key={block.id} block={block} sec={sec} c={c} box={{ x: node.position.x, y: node.position.y, w: node.width ?? 0, h: node.height ?? 0 }} comment={() => commentOn(node)} close={() => go(id)} />
+      )}
     </div>
   );
 }

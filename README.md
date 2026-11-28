@@ -25,10 +25,11 @@ rulesketch keeps only **what the user of the product will notice and the choices
 ## How it fits in your work: like a Figma file for rules
 
 1. **Design**: while you rethink a system, the agent draws the sketch from your conversation (`rulesketch-design`), or from the existing code (`rulesketch-from-code`).
-2. **Decide**: you read it in the browser, comment anywhere, and answer the agent's multiple-choice questions. Choosing an option rewrites the rule and marks it *decided*; the agent turns your free-text answers into rules (`rulesketch-answers`).
-3. **Code**: once a version is validated, the agent extracts the list of rules to implement, asks only about what it would otherwise have to guess, then codes them (`rulesketch-to-code`).
-4. **Catch up**: the code moves faster than the sketch. `pnpm drift` shows which linked code changed or disappeared, and the agent brings the sketch back in line, asking you only when the meaning of a rule changed (`rulesketch-sync`).
-5. **Reuse**: start a new sketch for the next topic in another folder; the tool, the format and the skills stay the same.
+2. **Decide**: you read it in the browser, comment anywhere, and answer the agent's multiple-choice questions. Choosing an option rewrites the rule and marks it *decided*; the agent turns your free-text answers into rules (`rulesketch-answers`). A rule's outline tells you its state at a glance: plain when it is already in the product, dashed orange when the agent chose it, green when you decided it. Clicking a rule opens a small window with its history and what else it touches.
+3. **Hunt**: before handing over, the agent runs seven checks (loops without a bound, the same number written twice, a missing answer…) and turns every hit into a question pinned on the rule.
+4. **Code**: once a version is validated, the agent extracts the list of rules to implement, asks only about what it would otherwise have to guess, then codes them (`rulesketch-to-code`).
+5. **Catch up**: the code moves faster than the sketch. `pnpm drift` shows which linked code changed or disappeared, and the agent brings the sketch back in line, asking you only when the meaning of a rule changed (`rulesketch-sync`).
+6. **Reuse**: start a new sketch for the next topic in another folder; the tool, the format and the skills stay the same.
 
 ![Answering a choice rewrites the rule](docs/images/choice.png)
 
@@ -71,7 +72,7 @@ pnpm skills:install
 
 ## What a sketch is made of
 
-A project keeps its sketch in `rulesketch/`: a `module.yaml` (sections, map, key numbers) and one YAML file per section. A section is a small flowchart of blocks: `when` (what starts it), `question` (yes/no or a few answers), `action`, `stop` (with the text the user reads), `next` (hand-off to another section) and `definition` (a word that needs explaining, with its values). Lists go into table pages. Comments live in the same files, next to what they are about.
+A project keeps its sketch in `rulesketch/`: a `module.yaml` (sections, map, key numbers) and one YAML file per section. A section is a small flowchart of blocks: `when` (what starts it), `question` (yes/no or a few answers), `action`, `stop` (with the text the user reads), `next` (hand-off to another section) and `definition` (a word that needs explaining, with its values). A list the owner decides (prices, replacement pairs) goes into a definition's values; the rest stays in the code. Comments live in the same files, next to what they are about.
 
 Layout is computed, never stored in the YAML. Writing from the page changes only the targeted part of a file and keeps comments, key order and formatting.
 

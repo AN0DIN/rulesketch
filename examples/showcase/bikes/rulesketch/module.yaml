@@ -7,7 +7,6 @@ sections:
   - { id: R, title: "Rent a bike", state: written, summary: "The customer scans a bike and unlocks it." }
   - { id: B, title: "Bring it back", state: written, summary: "The customer docks the bike; the ride is charged." }
   - { id: N, title: "Night check", state: written, summary: "Every night, the station checks bikes and batteries." }
-  - { id: F, title: "Fleet", state: written, kind: table, summary: "Each bike type, its battery and its price." }
   - { id: X, title: "Subscriptions", state: planned, summary: "Monthly passes, to design later." }
 memo:
   - { name: "Opening", value: "6:00 – 23:00" }
@@ -17,7 +16,6 @@ map:
   links:
     - { from: R, to: B, text: "ride" }
     - { from: B, to: N, text: "damaged", double: true }
-    - { from: R, to: F }
     - { from: B, to: X, text: "pass" }
 comments:
   - author: agent

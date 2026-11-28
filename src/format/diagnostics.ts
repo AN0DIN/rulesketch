@@ -69,6 +69,8 @@ export const CODES: Record<string, { severity: Severity; hint: string; agent?: b
   COMMENT_WITHOUT_ANCHOR: { severity: "error", hint: "A free comment says what it is near: \"near: <id of the nearest block>\" (on the map: \"on: <section>\" or \"near: <section>\")." },
   COMMENT_WITHOUT_POSITION: { severity: "warning", hint: "Add \"at: { dx, dy }\" (px from the anchor's top-left corner); without it, the pin sits at the anchor's corner." },
   OPEN_QUESTION_IN_TEXT: { severity: "warning", hint: "Remove \"To decide:\" and say what is expected with \"awaits: choice\" (or information, opinion)." },
+  REUSE_OTHER_WORD: { severity: "error", hint: "A reuse is shown exactly like the original: remove its own term, text and values, or write a definition of its own if the meaning differs." },
+  MEMO_DISAGREES: { severity: "warning", agent: true, hint: "One of the two is wrong. Ask the owner which is right (agent comment, awaits: choice), then align both." },
   DECISION_NOT_APPLIED: { severity: "warning", agent: true, hint: "Rewrite the block text according to the owner's reply, then set \"status: decided\" on the block. If the decision affects other blocks, align them too (\"status: provisional\" and a comment \"awaits: opinion\")." },
   COMMENT_EMPTY: { severity: "error", hint: "Write the comment in \"text\"." },
   COMMENT_AGENT_FIELD: { severity: "error", hint: "An owner comment only has \"text\"; \"awaits\", \"observed\", \"problem\", \"question\", \"options\" are for the agent." },
@@ -81,11 +83,6 @@ export const CODES: Record<string, { severity: Severity; hint: string; agent?: b
   COMMENT_WITHOUT_RECOMMENDATION: { severity: "warning", agent: true, hint: "Mark \"recommended: true\" on the option the agent advises, only one." },
   COMMENT_TOO_LONG: { severity: "warning", agent: true, hint: "Short sentences: observed and problem 35 words, question 25, option 20 at most." },
   COMMENT_TECHNICAL: { severity: "warning", agent: true, hint: "Plain language, no code, file or identifier names: say what the user sees." },
-  UNKNOWN_SEE: { severity: "error", hint: "\"see\" cites the id of a table row of the module (e.g. K.omelette): fix the id, or create the row." },
-  UNKNOWN_SEE_OTHER_MODULE: { severity: "error", hint: "\"see: [module:id]\": the module is the project folder name (e.g. kitchen), the id a table row of that module (e.g. K.omelette)." },
-  TABLE_UNKNOWN_COLUMN: { severity: "error", hint: "Declare the column in \"columns\", or fix the cell name." },
-  TABLE_DUPLICATE_COLUMN: { severity: "error", hint: "Each column is declared only once." },
-  TABLE_EMPTY_ROW: { severity: "error", hint: "Fill at least one cell, or remove the row." },
   SECTION_WITHOUT_CODE: { severity: "warning", agent: true, hint: "Add section.code (file, symbol, lines) to link the section to the code." },
 };
 

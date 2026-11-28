@@ -26,7 +26,7 @@ export interface DrawnSection {
   edges: Edge[];
 }
 
-export async function drawSection(sec: Section, layout: Layout | undefined, mode: LayoutMode, selection: string | undefined, sectionTitle: (id: string) => string | undefined, rowOf?: (ref: string) => string | undefined, moduleStatus?: Status): Promise<DrawnSection> {
+export async function drawSection(sec: Section, layout: Layout | undefined, mode: LayoutMode, selection: string | undefined, sectionTitle: (id: string) => string | undefined, moduleStatus?: Status, pending: Set<string> = new Set()): Promise<DrawnSection> {
   const sizes = sectionSizes(sec, browserMeasurer, sectionTitle);
   const toPlace: NodeToPlace[] = sec.blocks.map((b) => ({ id: b.id, w: sizes.get(b.id)!.w, h: sizes.get(b.id)!.h, defines: b.type === "definition" ? b.defines : undefined }));
   const edges = sectionEdges(sec);
@@ -43,7 +43,7 @@ export async function drawSection(sec: Section, layout: Layout | undefined, mode
     const t = sizes.get(b.id)!, bx = r.boxes[b.id];
     return {
       id: b.id, type: "block", position: { x: bx.x, y: bx.y }, width: t.w, height: t.h,
-      data: { block: b, w: t.w, h: t.h, zone: t.zone, selected: b.id === selection, linked: linked.has(b.id), reference: b.type === "next" || b.type === "definition" ? sectionTitle : undefined, rowOf, status: b.type === "next" ? undefined : statusOf(b, sec, { status: moduleStatus }) },
+      data: { block: b, w: t.w, h: t.h, zone: t.zone, selected: b.id === selection, linked: linked.has(b.id), reference: b.type === "next" || b.type === "definition" ? sectionTitle : undefined, status: b.type === "next" ? undefined : statusOf(b, sec, { status: moduleStatus }), pending: pending.has(b.id) },
       draggable: false, connectable: false,
     };
   });
@@ -67,15 +67,14 @@ export function drawMap(c: LoadedSketch): { nodes: SectionNode[]; edges: Edge[] 
   const pins = allComments(c);
   const nodes: SectionNode[] = c.module.sections.map((s) => {
     const sec = c.sections[s.id];
-    const tab = c.tables?.[s.id];
     const nb = sec?.blocks.filter((b) => b.type !== "definition").length ?? 0;
     const nd = sec?.blocks.filter((b) => b.type === "definition").length ?? 0;
-    const detail = tab ? `table · ${tab.rows.length} row${tab.rows.length === 1 ? "" : "s"}` : sec ? `written · ${nb} block${nb === 1 ? "" : "s"}${nd ? ` · ${nd} definition${nd === 1 ? "" : "s"}` : ""}` : s.state === "written" ? `${s.file ?? `${s.id}.yaml`} unreadable: see the errors` : "planned";
+    const detail = sec ? `written · ${nb} block${nb === 1 ? "" : "s"}${nd ? ` · ${nd} definition${nd === 1 ? "" : "s"}` : ""}` : s.state === "written" ? `${s.file ?? `${s.id}.yaml`} unreadable: see the errors` : "planned";
     const b = g.boxes[s.id] ?? { x: 0, y: 0 };
     return {
       id: s.id, type: "section", position: { x: b.x, y: b.y }, width: MAP_CARD.w, height: MAP_CARD.h,
       data: {
-        id: s.id, title: s.title, written: !!(sec || tab), detail, summary: s.summary, hasError: !sec && !tab && s.state === "written", table: s.kind === "table",
+        id: s.id, title: s.title, written: !!sec, detail, summary: s.summary, hasError: !sec && s.state === "written",
         open: countAwaited(pins.filter((p) => p.section === s.id || (p.kind === "map" && p.c.on === s.id))),
       },
       draggable: false, connectable: false,

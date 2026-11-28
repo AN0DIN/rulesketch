@@ -21,7 +21,6 @@ blocks:
     type: stop
     shown: "Sold out"
     text: "the dish leaves the order; the waiter offers the table the replacement."
-    see: [K.cocotte, K.caramel]
     to: [ { block: R.4 } ]
     comments:
       - author: agent
@@ -79,4 +78,12 @@ blocks:
     type: definition
     defines: R.3
     term: "Replacement"
-    text: "the dish the menu provides. If the table accepts it, it comes back as a new order, at the back of the queue."
+    text: "the twin dish below. If the table accepts it, it comes back as a new order, at the back of the queue."
+    values:
+      - { name: "Rib steak", value: "Skewer" }
+      - { name: "Skewer", value: "Rib steak" }
+      - { name: "Fries", value: "Mashed potatoes" }
+      - { name: "Mashed potatoes", value: "Fries" }
+      - { name: "Baked egg", value: "Mashed potatoes" }
+      - { name: "Crème caramel", value: "Fruit salad" }
+      - { name: "Fruit salad", value: "Crème caramel" }
