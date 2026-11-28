@@ -29,7 +29,7 @@ type Dir = 0 | 1 | 2 | 3; // right, down, left, up
 const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
 const MARGIN = 10; // minimum distance between an arrow and a block it runs along
 const STEP = 14; // spacing of parallel lanes
-const BEND = 36, CROSSING = 120, BEND_ON_OTHER = 400, OTHER_SIDE = 160;
+const BEND = 36, CROSSING = 700, BEND_ON_OTHER = 400, OTHER_SIDE = 160;
 const STAIR = 30; // shorter stretch between two bends: a "stair", penalized by one more bend
 
 interface Port { x: number; y: number; dir: Dir; side: Side; offset: number }
@@ -170,6 +170,8 @@ export function routeArrows(rawBoxes: Record<string, ShapedBox>, connections: Co
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       if (y0 === y1 && ys[j] === y0 && xs[i] >= x0 && xs[i] < x1) stepTaken.set(`h${i},${j}`, "#reserved");
       if (x0 === x1 && xs[i] === x0 && ys[j] >= y0 && ys[j] < y1) stepTaken.set(`v${i},${j}`, "#reserved");
+      // crossing a dotted line costs like crossing an arrow: it reads the same way
+      if ((y0 === y1 && ys[j] === y0 && xs[i] > x0 && xs[i] < x1) || (x0 === x1 && xs[i] === x0 && ys[j] > y0 && ys[j] < y1)) pointTaken.set(j * nx + i, new Set(["#reserved"]));
     }
     portTaken.set(`${r.a[0]},${r.a[1]}`, "#reserved").set(`${r.b[0]},${r.b[1]}`, "#reserved");
   }
@@ -180,8 +182,14 @@ export function routeArrows(rawBoxes: Record<string, ShapedBox>, connections: Co
   // (they take the natural exits of the block and the stub near the target for their label), then the rest;
   // back arrows last. At equal rank, file order.
   const rankClass = (l: Connection) => (l.back ? 3 : 0) + (l.prefer?.source === "bottom" && l.prefer.target === "top" ? 0 : l.label ? 1 : 2);
-  const rank = new Map(connections.map((l, n) => [l.id, rankClass(l) * connections.length + n]));
-  const order = [...connections].sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+  // Within a rank, short arrows first: a long arrow (a shortcut that skips several blocks) comes after
+  // the short exits it would otherwise cut, so it pays for the crossings and goes around them.
+  const span = (l: Connection) => {
+    const a = boxes[l.from], b = boxes[l.to];
+    return a && b ? Math.abs(a.cx - b.cx) + Math.abs(a.cy - b.cy) : 0;
+  };
+  const order = connections.map((l, n) => ({ l, n, r: rankClass(l), s: span(l) }))
+    .sort((a, b) => a.r - b.r || a.s - b.s || a.n - b.n).map((x) => x.l);
   for (const l of order) {
     const bs = boxes[l.from], bc = boxes[l.to];
     if (!bs || !bc) continue;

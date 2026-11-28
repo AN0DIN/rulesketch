@@ -48,6 +48,17 @@ describe("arrow routing: geometric rules", () => {
     const t = routeArrows(boxes, connections);
     expect(checkRouting(boxes, connections, t)).toEqual([]);
   });
+  it("a long arrow is routed after the short ones and goes around them instead of cutting them", () => {
+    // A (top) must reach D (bottom); B → C is a short exit lying across the straight way down the right side
+    const boxes = { A: { x: 0, y: 0, w: 100, h: 50, shape: "rect" as const }, B: { x: 0, y: 120, w: 100, h: 50, shape: "rect" as const }, C: { x: 220, y: 120, w: 100, h: 50, shape: "rect" as const }, D: { x: 0, y: 240, w: 100, h: 50, shape: "rect" as const } };
+    const connections = [{ id: "A>D", from: "A", to: "D", prefer: { source: "right" as const, target: "right" as const } }, { id: "B>C", from: "B", to: "C" }, { id: "A>B", from: "A", to: "B" }, { id: "B>D", from: "B", to: "D" }];
+    const t = routeArrows(boxes, connections);
+    expect(checkRouting(boxes, connections, t)).toEqual([]);
+    const h = (s: { a: number[]; b: number[] }) => s.a[1] === s.b[1];
+    const segs = (id: string) => t[id].points.slice(1).map((b, i) => ({ a: t[id].points[i], b }));
+    const crosses = segs("A>D").some((s) => segs("B>C").some((u) => h(s) !== h(u) && (() => { const [hh, v] = h(s) ? [s, u] : [u, s]; return v.a[0] > Math.min(hh.a[0], hh.b[0]) && v.a[0] < Math.max(hh.a[0], hh.b[0]) && hh.a[1] > Math.min(v.a[1], v.b[1]) && hh.a[1] < Math.max(v.a[1], v.b[1]); })()));
+    expect(crosses).toBe(false);
+  });
   it("the checker detects a definition's dotted line crossing a block", () => {
     const sec = { section: { id: "A", title: "A" }, blocks: [{ id: "A.1", type: "action", text: "x" }, { id: "A.2", type: "action", text: "y" }, { id: "A.D", type: "definition", term: "m", text: "z", defines: "A.1" }] } as never;
     const boxes = { "A.1": { x: 0, y: 0, w: 100, h: 50 }, "A.2": { x: 0, y: 100, w: 100, h: 50 }, "A.D": { x: 0, y: 200, w: 100, h: 50 } };

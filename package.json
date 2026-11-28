@@ -8,6 +8,7 @@
     "dev": "tsx server/start.ts",
     "check": "tsx tools/check.ts",
     "drift": "tsx tools/drift.ts",
+    "audit:layout": "tsx tools/layout-audit.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "skills:install": "tsx tools/install-skills.ts",

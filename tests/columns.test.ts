@@ -38,4 +38,43 @@ describe("column layout: the spine", () => {
       expect(aligned, d).toBe(true);
     }
   });
+  it("each trigger opens its own band in the starting column, below the previous flow", () => {
+    // T1 → A → B ; T2 → C → D : two "When…", read one after the other
+    const r = layoutInColumns(nodes(["T1", "A", "B", "T2", "C", "D"]), edges([["T1", "A"], ["A", "B"], ["T2", "C"], ["C", "D"]]));
+    const x0 = r.boxes.T1.x;
+    for (const id of ["A", "B", "T2", "C", "D"]) expect(r.boxes[id].x, id).toBe(x0);
+    expect(r.boxes.T2.y).toBeGreaterThan(r.boxes.B.y);
+  });
+  it("a block reached from two triggers sits below both: no arrow goes up without being a loop", () => {
+    // T1 → Q (yes → A, no → R) ; T2 → Q2 (yes → B, no → R)
+    const r = layoutInColumns(nodes(["T1", "Q", "R", "A", "T2", "Q2", "B"]), edges([["T1", "Q"], ["Q", "R"], ["Q", "A"], ["T2", "Q2"], ["Q2", "R"], ["Q2", "B"]]));
+    expect(r.backEdges).toEqual([]);
+    for (const p of ["Q", "Q2"]) expect(r.boxes.R.y, p).toBeGreaterThanOrEqual(r.boxes[p].y);
+  });
+  it("a shortcut along the spine runs down its left side, away from the exits; a definition of its start goes right", () => {
+    // Q1 → S (yes) or Q2 ; Q2 → X2 (stop) or Q3 ; Q3 → X3 (stop) or S
+    const n = nodes(["Q1", "Q2", "X2", "Q3", "X3", "S", "D"], { D: "Q1" });
+    const r = layoutInColumns(n, edges([["Q1", "S"], ["Q1", "Q2"], ["Q2", "X2"], ["Q2", "Q3"], ["Q3", "X3"], ["Q3", "S"]]));
+    expect(r.sides["Q1>S"]).toEqual({ source: "left", target: "left" });
+    expect(r.boxes.D.x).toBeGreaterThan(r.boxes.Q1.x);
+  });
+  it("map: every starting section sits in the first column, their common target to the right", () => {
+    const r = layoutInColumns(nodes(["J", "P", "C", "X"]), edges([["J", "X"], ["P", "X"], ["C", "X"]]), { spine: false });
+    for (const id of ["P", "C"]) expect(r.boxes[id].x, id).toBe(r.boxes.J.x);
+    expect(r.boxes.X.x).toBeGreaterThan(r.boxes.J.x);
+  });
+  it("two arrows skipping blocks of the same row with interleaved spans go on opposite sides", () => {
+    const r = layoutInColumns(nodes(["D", "G", "S", "F"]), edges([["D", "G"], ["D", "S"], ["G", "S"], ["G", "F"], ["S", "F"]]), { spine: false });
+    expect(new Set([r.sides["D>S"].source, r.sides["G>F"].source])).toEqual(new Set(["top", "bottom"]));
+  });
+  it("an arrow coming back to the spine lower down enters the side of its target, not its top", () => {
+    // Q: no → E (exit, column 1), yes → A → B ; E → B
+    const r = layoutInColumns(nodes(["Q", "E", "A", "B"]), edges([["Q", "E"], ["Q", "A"], ["A", "B"], ["E", "B"]]));
+    expect(r.sides["E>B"]).toEqual({ source: "bottom", target: "right" });
+  });
+  it("a definition does not stand below its block when the block's arrow leads further down", () => {
+    const n = nodes(["Q", "E", "A", "B", "DE"], { DE: "E" });
+    const r = layoutInColumns(n, edges([["Q", "E"], ["Q", "A"], ["A", "B"], ["E", "B"]]));
+    expect(r.boxes.DE.y).toBeLessThan(r.boxes.E.y + r.boxes.E.h);
+  });
 });
